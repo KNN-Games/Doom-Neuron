@@ -78,6 +78,9 @@ public partial class SettingsUI : Singleton<SettingsUI>
         rebinds.Add(new RebindEntry(pauseAction.action, pauseButton));
 
         UpdateAvailableResolutions();
+
+        Debug.Log(Application.persistentDataPath);
+        PrintAllSettingValues();
     }
     private void OnDestroy()
     {
