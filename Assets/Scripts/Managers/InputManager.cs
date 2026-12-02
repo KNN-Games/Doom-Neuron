@@ -1,5 +1,8 @@
+using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.DualShock;
+using UnityEngine.InputSystem.XInput;
 
 /// <summary>
 /// Handles the PlayerInput component. Make sure that component uses functions only from this script
@@ -7,9 +10,13 @@ using UnityEngine.InputSystem;
 [RequireComponent(typeof(PlayerInput))]
 public class InputManager : Singleton<InputManager>
 {
-    public event System.Action DeviceChanged; // Fired when the player switches between keyboard and gamepad
-    public string CurrentDevice { get; private set; }
-    [HideInInspector] public PlayerInput playerInput;
+    public event Action DeviceChanged; // Fired when the player switches between keyboard and gamepad
+    private PlayerInput playerInput;
+    // DEVICE TYPE
+    public enum DeviceType { Keyboard, Xbox, PlayStation, GenericGamepad, }
+    public DeviceType CurrentDeviceType { get; private set; }
+    public bool IsGamepad => CurrentDeviceType != DeviceType.Keyboard; // Shortcut for "any gamepad"
+
     private bool IsPlayerPresent => playerController != null;
     private PlayerController playerController;
     private PlayerUI playerUI;
@@ -60,7 +67,7 @@ public class InputManager : Singleton<InputManager>
     }
     public void UpdateCursorState()
     {
-        bool showCursor = (PlayerUI.Instance == null || PlayerUI.Instance.isPaused) && CurrentDevice != "Gamepad";
+        bool showCursor = (PlayerUI.Instance == null || PlayerUI.Instance.isPaused) && !IsGamepad;
         Cursor.lockState = showCursor ? CursorLockMode.None : CursorLockMode.Locked;
         Cursor.visible = showCursor;
     }
@@ -80,13 +87,45 @@ public class InputManager : Singleton<InputManager>
     public void OnDeviceChange()
     {
         if (playerInput == null) return;
-        if (playerInput.currentControlScheme == CurrentDevice) return;
 
-        CurrentDevice = playerInput.currentControlScheme;
+        DeviceType newType = GetInputDeviceType();
+        if (newType == CurrentDeviceType) return; // Nothing changed
+
+        CurrentDeviceType = newType;
         UpdateCursorState();
-        DeviceChanged?.Invoke(); // Whoever cares (player, UI) reacts on its own
+        DeviceChanged?.Invoke();
 
-        Debug.Log($"Device change: {CurrentDevice}");
+        Debug.Log($"Device change: {CurrentDeviceType}");
+    }
+    private DeviceType GetInputDeviceType()
+    {
+        if (playerInput.currentControlScheme != "Gamepad") return DeviceType.Keyboard;
+
+        // Assume that gamepad is used. Decide which type.
+        var pad = Gamepad.current;
+        if (pad == null)
+        {
+            Debug.LogWarning("Control scheme is Gamepad, but no gamepad found, assuming keyboard");
+            return DeviceType.Keyboard;
+        }
+
+        // Check the type of the gamepad using the Input System's device classes
+        if (pad is XInputController) return DeviceType.Xbox;
+        if (pad is DualShockGamepad) return DeviceType.PlayStation;
+
+        // Fallback: check by name/manufacturer reported by the system
+        string name = pad.device.description.product ?? string.Empty;
+        string manufacturer = pad.device.description.manufacturer ?? string.Empty;
+
+        if (name.Contains("Xbox", StringComparison.OrdinalIgnoreCase)) return DeviceType.Xbox;
+
+        // Check for PlayStation controllers by name or manufacturer
+        if (name.Contains("DualSense", StringComparison.OrdinalIgnoreCase) ||
+            name.Contains("Wireless Controller", StringComparison.OrdinalIgnoreCase) ||
+            manufacturer.Contains("Sony", StringComparison.OrdinalIgnoreCase))
+            return DeviceType.PlayStation;
+
+        return DeviceType.GenericGamepad;
     }
     #endregion
 
@@ -121,9 +160,9 @@ public class InputManager : Singleton<InputManager>
             CheatsManager.Instance.SubmitCommand();
             return;
         }
-        if (OptionsMenu.Instance.IsOptionsMenuOpen) // If options menu is open: Save changes
+        if (SettingsUI.Instance.IsOptionsMenuOpen) // If options menu is open: Save changes
         {
-            OptionsMenu.Instance.SaveChanges();
+            SettingsUI.Instance.SaveChanges();
             return;
         }
         if (MainMenu.Instance.isInSplashScreen) // If splash screen is open: skip it

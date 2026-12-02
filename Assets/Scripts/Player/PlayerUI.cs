@@ -58,7 +58,7 @@ public class PlayerUI : Singleton<PlayerUI>
     }
     public void OpenPauseMenu()
     {
-        if (OptionsMenu.Instance.IsOptionsMenuOpen) return; // If options are active don't do anything
+        if (SettingsUI.Instance.IsOptionsMenuOpen) return; // If options are active don't do anything
         PauseGame();
         pauseMenu.SetActive(true);
         hud.SetActive(false);
@@ -66,7 +66,7 @@ public class PlayerUI : Singleton<PlayerUI>
     }
     public void ClosePauseMenu()
     {
-        if (OptionsMenu.Instance.IsOptionsMenuOpen) return; // If options are active don't do anything
+        if (SettingsUI.Instance.IsOptionsMenuOpen) return; // If options are active don't do anything
         if (backToMainMenuPrompt.activeSelf)
         {
             backToMainMenuPrompt.SetActive(false);
@@ -77,7 +77,7 @@ public class PlayerUI : Singleton<PlayerUI>
     }
     public void OpenSettings() // Activated via Canvas button
     {
-        OptionsMenu.Instance.OpenOptionsMenu();
+        SettingsUI.Instance.OpenOptionsMenu();
     }
     #endregion
 

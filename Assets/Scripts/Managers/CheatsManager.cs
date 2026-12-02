@@ -164,7 +164,7 @@ public class CheatsManager : Singleton<CheatsManager>
     }
     private void PrintSettingInfo(string[] args)
     {
-        OptionsMenu.Instance.PrintAllSettingValues();
+        SettingsUI.Instance.PrintAllSettingValues();
         Write("Look in the console to see the values");
     }
     private void PrintSaveInfo(string[] args)

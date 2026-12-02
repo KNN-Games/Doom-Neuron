@@ -28,6 +28,9 @@ public class SettingsApplier : MonoBehaviour
         Apply(SettingsService.Instance.Current, false);
     }
 
+    /// <summary>
+    /// Applies settings to the game. If isPreview is true, only applies settings that can be live-previewed. Otherwise applies everything.
+    /// </summary>
     private void Apply(GameSettings setting, bool isPreview)
     {
         // Settings with live-preview
@@ -46,7 +49,7 @@ public class SettingsApplier : MonoBehaviour
 
     private void ApplyVolume(string mixerParameter, float volume) // volume: 0-1
     {
-        float dB = Mathf.Log10(Mathf.Max(volume, 0.0001f)) * 20f; // 0 would give -infinity, so we clamp
+        float dB = Mathf.Log10(Mathf.Max(volume, 0.0001f)) * 20f; // 0 would give -infinity, so clamp
         audioMixer.SetFloat(mixerParameter, dB);
     }
 

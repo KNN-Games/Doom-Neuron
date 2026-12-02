@@ -133,12 +133,12 @@ public class PlayerController : Singleton<PlayerController>
         invertGamepadY = s.gamepadInvertY;
         if (InputManager.Instance != null) UpdateSensitivity(); // InputManager may not exist yet in OnEnable, Start() covers that case
     }
-    #endregion
     private void UpdateSensitivity()
     {
-        bool isGamepad = InputManager.Instance.CurrentDevice == "Gamepad";
+        bool isGamepad = InputManager.Instance.IsGamepad;
         lookSensitivity = isGamepad ? gamepadSensitivity : mouseSensitivity;
         lookInvertY = (isGamepad && invertGamepadY) ? -1 : 1;
         //Debug.Log("Updated sensitivity");
     }
+    #endregion
 }

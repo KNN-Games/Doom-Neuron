@@ -14,7 +14,7 @@ public class SettingSlider : MonoBehaviour
     [SerializeField] private GameObject resetButton;
     public void ResetSetting()
     {
-        OptionsMenu.Instance.ResetSetting(settingName);
+        SettingsUI.Instance.ResetSetting(settingName);
     }
     public void UpdateSlider(float valueFloat, string valueString, bool valueNotDefault)
     {
