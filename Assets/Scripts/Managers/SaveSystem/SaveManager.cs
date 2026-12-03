@@ -4,7 +4,7 @@ using UnityEngine.SceneManagement;
 
 /// <summary>
 /// Handles saving, loading and deleting save files.
-/// Auto-saves on every viable scene change.
+/// Auto-saves on every level load (GameManager.LoadScene calls ApplyPendingLoad and Save).
 /// Individual saves are divided to slots, each slot corresponds to a save file.
 /// There are 6 slots: 0,1,2,3,4,5
 /// </summary>
@@ -15,27 +15,6 @@ public class SaveManager : Singleton<SaveManager>
     private string SaveFolder => Path.Combine(Application.persistentDataPath, "Saves");  // Path to the save folder
     private SaveData pendingLoadData;
 
-    // Save game on scene change, if the scene is viable for saving
-    protected override void Awake()
-    {
-        base.Awake();
-        SceneManager.sceneLoaded += OnSceneLoaded;
-    }
-    private void OnDestroy()
-    {
-        SceneManager.sceneLoaded -= OnSceneLoaded; // Technically unnessary, but it is "good practice"
-    }
-    private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
-    {
-        // Load the game state
-        if (scene.name == "MainMenu") return;
-        if (pendingLoadData != null)
-        {
-            ApplyLoadedGame(pendingLoadData);
-            pendingLoadData = null;
-        }
-        Save();
-    }
     // Info for other scripts
     public int GetSaveCount()
     {
@@ -129,7 +108,7 @@ public class SaveManager : Singleton<SaveManager>
     {
         LoadGame(Load(saveSlot));
     }
-    public void LoadGame(SaveData data) // The pipeline is this: LoadGame() -> OnSceneLoaded() -> ApplyLoadedGame()
+    public void LoadGame(SaveData data) // The pipeline is this: LoadGame() -> GameManager.LoadScene() -> ApplyPendingLoad()
     {
         if (data == null)
         {
@@ -138,23 +117,28 @@ public class SaveManager : Singleton<SaveManager>
         }
         GameManager.Instance.lastSaved = 0;
         pendingLoadData = data;
-        SceneManager.LoadScene(data.sceneName);
+        _ = GameManager.Instance.LoadScene(data.sceneName);
     }
-    private void ApplyLoadedGame(SaveData data)
+    /// <summary>
+    /// Called by GameManager after a level scene is loaded. Creates the player if needed and applies the save given to LoadGame().
+    /// Returns false if there was no save to apply (e.g. level transition), then the player goes to PlayerSpawn.
+    /// </summary>
+    public bool ApplyPendingLoad()
     {
-        // Create player in the scene, if it doesn't already exist
         if (PlayerController.Instance == null)
         {
             GameObject player = Instantiate(playerPrefab);
             player.name = "Player"; // Set the name of the instantiated player object
             InputManager.Instance.SetPlayer(player);
         }
-        // Set the variables for player
-        CharacterController controller = PlayerController.Instance.GetComponent<CharacterController>();
-        controller.enabled = false;
-        PlayerController.Instance.transform.position = data.playerPosition;
-        PlayerController.Instance.SetRotation(data.playerRotation);
-        controller.enabled = true;
+        if (pendingLoadData == null) return false;
+        ApplyLoadedGame(pendingLoadData);
+        pendingLoadData = null;
+        return true;
+    }
+    private void ApplyLoadedGame(SaveData data)
+    {
+        PlayerController.Instance.Teleport(data.playerPosition, data.playerRotation);
         // Set the variables for game manager
         GameManager.Instance.playTime = data.playTime;
         GameManager.Instance.SetDifficulty(data.difficulty);

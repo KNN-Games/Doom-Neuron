@@ -22,6 +22,7 @@ public class MainMenu : Singleton<MainMenu>
     [SerializeField] private Button[] difficultyButtons; // 0 - easy button, 1 - medium button, 2 - hard button
     [Header("Settings")]
     [SerializeField] private float fadeInDuration;
+    [SerializeField] private string firstLevel = "TestArena"; // Scene where a new game starts
     [HideInInspector] public bool isInSplashScreen;
     private SaveManager saveManager;
 
@@ -117,9 +118,7 @@ public class MainMenu : Singleton<MainMenu>
     public void ConfirmGame() // Start new game
     {
         GameManager.Instance.playTime = 0f;
-        SaveData newGameData = new();
-        newGameData.CollectData();
-        saveManager.LoadGame(newGameData);
+        _ = GameManager.Instance.LoadScene(firstLevel); // Player is created on the level's PlayerSpawn and the game is saved
     }
     public void SetNewGameDifficulty(int difficulty) 
     {

@@ -41,22 +41,14 @@ public class CheatsManager : Singleton<CheatsManager>
     {
         isOpen = !isOpen;
         consolePanel.SetActive(isOpen);
-        if (IsPlayerPresent)
-        {
-            PlayerUI ui = PlayerUI.Instance;
-            if (isOpen) // Open console
-            {
-                inputField.ActivateInputField();
-                ui.PauseGame();
-            }
-            else if (ui.isPaused && !ui.pauseMenu.activeSelf) // Close console
-            {
-                ui.UnpauseGame();
-            }
-        }
-        else if (isOpen)
+        if (isOpen)
         {
             inputField.ActivateInputField();
+            GameManager.Instance.RequestPause(this);
+        }
+        else
+        {
+            GameManager.Instance.ReleasePause(this); // The game stays paused if something else (e.g. pause menu) still holds a pause
         }
     }
     public void SubmitCommand()
