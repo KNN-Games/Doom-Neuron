@@ -11,6 +11,7 @@ public partial class OptionsMenu
     public void OpenOptionsMenu()
     {
         optionsMenuCanvas.SetActive(true);
+        GameManager.Instance.RequestPause(this);
         generalSettingsButton.Select();
         OpenSettingsPanel(generalSettingsPanel);
 
@@ -107,6 +108,7 @@ public partial class OptionsMenu
     {
         saveChangesPrompt.SetActive(false);
         optionsMenuCanvas.SetActive(false);
+        GameManager.Instance.ReleasePause(this);
         if (MainMenu.Instance != null) // if in main menu reactivate it.
         {
             MainMenu.Instance.ReturnToMainMenu();

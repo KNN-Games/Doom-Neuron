@@ -1,6 +1,5 @@
 using UnityEngine;
 using UnityEngine.Events;
-using UnityEngine.SceneManagement;
 
 /// <summary>
 /// Represents an interactable object in the game world.
@@ -27,6 +26,6 @@ public class Interactable : MonoBehaviour
     }
     public void LoadLevel(string levelName)
     {
-        SceneManager.LoadScene(levelName);
+        _ = GameManager.Instance.LoadScene(levelName);
     }
 }
