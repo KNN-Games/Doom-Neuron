@@ -14,6 +14,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Levels/Level_01.unity
     guid: 4e624a48bd5c51947bb84911811bdadb
+  - enabled: 1
+    path: Assets/Scenes/Tests/Test_GameFlow.unity
+    guid: cf179ef5f6524a040b203d09e5dcc553
   m_configObjects:
     com.unity.addressableassets: {fileID: 11400000, guid: 29ea5f96f8e7d1d43b48709c14514dcc, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
