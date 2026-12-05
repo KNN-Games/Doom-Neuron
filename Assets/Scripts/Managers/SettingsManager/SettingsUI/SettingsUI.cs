@@ -6,23 +6,10 @@ using UnityEngine.Localization.Components;
 using UnityEngine.UI;
 
 /// <summary>
-/// The UI of the options menu (replaces the old OptionsMenu).
+/// The UI of the options menu
 /// It only edits a draft copy of GameSettings. It never touches the audio mixer, camera, screen or URP:
 /// SettingsApplier, PlayerController and other listeners do that when SettingsService fires Changed.
 /// </summary>
-/// <remarks>
-/// Flow:
-/// - Opening the menu creates the draft (a copy of SettingsService.Current).
-/// - Every Set... method (connected to the controls in the Inspector) changes the draft and calls SettingsService.Preview(),
-///   so the player sees/hears the change immediately, but nothing is saved.
-/// - Save writes the draft to disk (SettingsService.Save). Discard calls SettingsService.Revert() and throws the draft away.
-///
-/// When adding a new setting you have to:
-/// 1. Add the field to GameSettings (and clamp it in GameSettings.Validate()).
-/// 2. Add the UI reference here and a public Set... method. Connect that method to the control in the Inspector.
-/// 3. Show the value in RefreshUI().
-/// 4. Make a listener (SettingsApplier, PlayerController...) apply the value in its Apply method.
-/// </remarks>
 public partial class SettingsUI : Singleton<SettingsUI>
 {
     public bool IsOptionsMenuOpen => optionsMenuCanvas.activeSelf;
@@ -113,7 +100,6 @@ public partial class SettingsUI : Singleton<SettingsUI>
         Debug.Log("Reset setting: " + settingName);
     }
     // Connect these in the Inspector (onValueChanged of the slider/dropdown/toggle, using the "Dynamic" variant of the method).
-    // Sliders keep the same ranges as before; the conversion to the real values stored in GameSettings happens here.
 
     #region GENERAL SETTINGS
     public void SetLanguage(string languageCode) // Parameter: language code - "pl" or "en"

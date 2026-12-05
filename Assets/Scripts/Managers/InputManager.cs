@@ -165,7 +165,7 @@ public class InputManager : Singleton<InputManager>
             SettingsUI.Instance.SaveChanges();
             return;
         }
-        if (MainMenu.Instance.isInSplashScreen) // If splash screen is open: skip it
+        if (MainMenu.Instance.isInSplashScreen && MainMenu.Instance != null) // If splash screen is open: skip it
         {
             MainMenu.Instance.EndSplashScreen();
             return;
