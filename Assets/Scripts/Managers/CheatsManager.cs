@@ -35,12 +35,20 @@ public class CheatsManager : Singleton<CheatsManager>
             {"difficulty", SetDifficulty},
             {"diff", SetDifficulty}
         };
+        InputManager.Instance.OnConfirmPressed += SubmitCommand;
     }
+    private void OnDestroy()
+    {
+        InputManager.Instance.OnConfirmPressed -= SubmitCommand;
+    }
+
+
     #region CONSOLE MANAGEMENT
     public void ToggleConsole()
     {
         isOpen = !isOpen;
         consolePanel.SetActive(isOpen);
+
         if (IsPlayerPresent)
         {
             PlayerUI ui = PlayerUI.Instance;

@@ -1,4 +1,5 @@
 using UnityEngine;
+using System;
 using UnityEngine.InputSystem;
 
 /// <summary>
@@ -8,6 +9,7 @@ using UnityEngine.InputSystem;
 public class InputManager : Singleton<InputManager>
 {
     public string CurrentDevice { get; private set; }
+    public event Action OnConfirmPressed;
     [HideInInspector] public PlayerInput playerInput;
     private bool IsPlayerPresent => playerController != null;
     private PlayerController playerController;
@@ -115,24 +117,10 @@ public class InputManager : Singleton<InputManager>
     #endregion
 
     #region UI MAP
-    public void OnConfirm(InputAction.CallbackContext context) // TODO(#24) "Optimize InputManager"
+    public void OnConfirm(InputAction.CallbackContext context)
     {
         if (!context.started) return;
-        if (CheatsManager.Instance.IsConsoleActive) // If cheats menu is open: Submit command
-        {
-            CheatsManager.Instance.SubmitCommand();
-            return;
-        }
-        if (OptionsMenu.Instance.IsOptionsMenuOpen) // If options menu is open: Save changes
-        {
-            OptionsMenu.Instance.SaveChanges();
-            return;
-        }
-        if (MainMenu.Instance.isInSplashScreen) // If splash screen is open: skip it
-        {
-            MainMenu.Instance.EndSplashScreen();
-            return;
-        }
+        OnConfirmPressed?.Invoke();
     }
     #endregion
 
