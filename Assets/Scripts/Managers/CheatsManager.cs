@@ -35,6 +35,11 @@ public class CheatsManager : Singleton<CheatsManager>
             {"difficulty", SetDifficulty},
             {"diff", SetDifficulty}
         };
+        InputManager.Instance.OnConfirmPressed += SubmitCommand;
+    }
+    private void OnDestroy()
+    {
+        InputManager.Instance.OnConfirmPressed -= SubmitCommand;
     }
 
 
@@ -43,11 +48,6 @@ public class CheatsManager : Singleton<CheatsManager>
     {
         isOpen = !isOpen;
         consolePanel.SetActive(isOpen);
-
-        if (isOpen)
-            InputManager.Instance.OnConfirmPressed += SubmitCommand;
-        else
-            InputManager.Instance.OnConfirmPressed -= SubmitCommand;
 
         if (IsPlayerPresent)
         {

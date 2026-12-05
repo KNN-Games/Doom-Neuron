@@ -1,8 +1,6 @@
 using UnityEngine;
 using System;
-using UnityEngine.Events;
 using UnityEngine.InputSystem;
-using System.Diagnostics;
 
 /// <summary>
 /// Handles the PlayerInput component. Make sure that component uses functions only from this script
@@ -11,6 +9,7 @@ using System.Diagnostics;
 public class InputManager : Singleton<InputManager>
 {
     public string CurrentDevice { get; private set; }
+    public event Action OnConfirmPressed;
     [HideInInspector] public PlayerInput playerInput;
     private bool IsPlayerPresent => playerController != null;
     private PlayerController playerController;
@@ -118,8 +117,6 @@ public class InputManager : Singleton<InputManager>
     #endregion
 
     #region UI MAP
-    public event Action OnConfirmPressed;
-
     public void OnConfirm(InputAction.CallbackContext context)
     {
         if (!context.started) return;

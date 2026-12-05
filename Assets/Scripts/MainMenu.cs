@@ -45,9 +45,16 @@ public class MainMenu : Singleton<MainMenu>
     private void Start() // Technically more efficent than calling instance every time
     {
         saveManager = SaveManager.Instance;
-        InputManager.Instance.OnConfirmPressed += ConfirmSplash;
+        InputManager.Instance.OnConfirmPressed += EndSplashScreen; // Confirm button can skip splash screen
     }
 
+    private void OnDestroy()
+    {
+        if (InputManager.Instance != null)
+        {
+            InputManager.Instance.OnConfirmPressed -= EndSplashScreen;
+        }
+    }
 
     #region MAIN MENU
     public void OpenSlotSelection()
@@ -83,7 +90,7 @@ public class MainMenu : Singleton<MainMenu>
         Application.Quit();
     }
     #endregion
-    
+
     #region SLOT SELECT SCREEN
     public void LoadGame(int slot)
     {
@@ -125,7 +132,7 @@ public class MainMenu : Singleton<MainMenu>
         newGameData.CollectData();
         saveManager.LoadGame(newGameData);
     }
-    public void SetNewGameDifficulty(int difficulty) 
+    public void SetNewGameDifficulty(int difficulty)
     {
         // This will be changed when graphical assets are added, 
         // but for now it will just change the button color to red for the selected difficulty.
@@ -136,22 +143,14 @@ public class MainMenu : Singleton<MainMenu>
         GameManager.Instance.SetDifficulty(difficulty);
     }
     #endregion
-    
+
     public void EndSplashScreen() // Used by SplashScreen.cs
     {
-        if (!isInSplashScreen) return;
+        if (!isInSplashScreen || CheatsManager.Instance.IsConsoleActive) return;
         isInSplashScreen = false;
         splashScreen.gameObject.SetActive(false);
         StartCoroutine(FadeInMainMenu(fadeInDuration));
     }
-
-    private void ConfirmSplash()
-    {
-        if (CheatsManager.Instance.IsConsoleActive) return;
-        EndSplashScreen(); 
-    }
-
-
 
     private void OpenMainMenu()
     {
@@ -160,13 +159,6 @@ public class MainMenu : Singleton<MainMenu>
         // Select "Start" button by default for non-mouse navigation
         mainMenuButtons[0].Select();
     }
-
-    private void OnDestroy()
-    {
-        if (InputManager.Instance != null)
-            InputManager.Instance.OnConfirmPressed -= ConfirmSplash;
-    }
-
 
     private IEnumerator FadeInMainMenu(float duration)
     {
@@ -196,7 +188,7 @@ public class MainMenu : Singleton<MainMenu>
         if (newGameConfigPanel.activeSelf)
         {
             // If no save files exist, return to main menu instead of slots
-            if(saveManager.GetSaveCount() == 0)
+            if (saveManager.GetSaveCount() == 0)
             {
                 newGameConfigPanel.SetActive(false);
                 OpenMainMenu();
