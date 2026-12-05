@@ -41,10 +41,14 @@ public class MainMenu : Singleton<MainMenu>
             Destroy(player);
         }
     }
+
     private void Start() // Technically more efficent than calling instance every time
     {
         saveManager = SaveManager.Instance;
+        InputManager.Instance.OnConfirmPressed += ConfirmSplash;
     }
+
+
     #region MAIN MENU
     public void OpenSlotSelection()
     {
@@ -140,6 +144,15 @@ public class MainMenu : Singleton<MainMenu>
         splashScreen.gameObject.SetActive(false);
         StartCoroutine(FadeInMainMenu(fadeInDuration));
     }
+
+    private void ConfirmSplash()
+    {
+        if (CheatsManager.Instance.IsConsoleActive) return;
+        EndSplashScreen(); 
+    }
+
+
+
     private void OpenMainMenu()
     {
         mainMenuPanel.SetActive(true);
@@ -147,6 +160,14 @@ public class MainMenu : Singleton<MainMenu>
         // Select "Start" button by default for non-mouse navigation
         mainMenuButtons[0].Select();
     }
+
+    private void OnDestroy()
+    {
+        if (InputManager.Instance != null)
+            InputManager.Instance.OnConfirmPressed -= ConfirmSplash;
+    }
+
+
     private IEnumerator FadeInMainMenu(float duration)
     {
         mainMenuPanel.SetActive(true);

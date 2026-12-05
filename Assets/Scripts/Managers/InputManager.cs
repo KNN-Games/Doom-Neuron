@@ -1,6 +1,8 @@
 using UnityEngine;
+using System;
 using UnityEngine.Events;
 using UnityEngine.InputSystem;
+using System.Diagnostics;
 
 /// <summary>
 /// Handles the PlayerInput component. Make sure that component uses functions only from this script
@@ -116,13 +118,12 @@ public class InputManager : Singleton<InputManager>
     #endregion
 
     #region UI MAP
-    public UnityEvent OnConfirmPressed = new UnityEvent();
+    public event Action OnConfirmPressed;
 
     public void OnConfirm(InputAction.CallbackContext context)
     {
         if (!context.started) return;
-
-        OnConfirmPressed.Invoke();
+        OnConfirmPressed?.Invoke();
     }
     #endregion
 
