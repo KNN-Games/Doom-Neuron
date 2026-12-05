@@ -10552,11 +10552,11 @@ PrefabInstance:
       objectReference: {fileID: 469658007602231220}
     - target: {fileID: 1240978180541802919, guid: 4238a771d7715ab49ba79a207a16d84b, type: 3}
       propertyPath: m_OnValueChanged.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
-      value: SetMouseSensitivity
+      value: SetSensitivity
       objectReference: {fileID: 0}
     - target: {fileID: 1240978180541802919, guid: 4238a771d7715ab49ba79a207a16d84b, type: 3}
       propertyPath: m_OnValueChanged.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
-      value: OptionsMenu, Assembly-CSharp
+      value: SettingsUI, Assembly-CSharp
       objectReference: {fileID: 0}
     - target: {fileID: 1240978180541802919, guid: 4238a771d7715ab49ba79a207a16d84b, type: 3}
       propertyPath: m_OnValueChanged.m_PersistentCalls.m_Calls.Array.data[0].m_Arguments.m_ObjectArgumentAssemblyTypeName

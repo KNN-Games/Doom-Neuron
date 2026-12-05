@@ -15,6 +15,7 @@ public class SettingsService
     private SettingsService()
     {
         Current = LoadFromDisk();
+        //PrintAllSettingValues();
     }
 
     // Runs before any scene is loaded, so settings are ready before the first Awake() in the game
@@ -24,7 +25,7 @@ public class SettingsService
         _ = Instance;
     }
 
-    // Clear on leaving play mode 
+    // Clear on entering play mode 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics()
     {
@@ -71,5 +72,9 @@ public class SettingsService
         Current = draft.Clone();
         WriteToDisk();
         Changed?.Invoke(Current, false);
+    }
+    public static void PrintAllSettingValues()
+    {
+        Debug.Log("Saved settings:\n" + JsonUtility.ToJson(Instance.Current, true));
     }
 }

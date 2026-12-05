@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
@@ -67,7 +68,6 @@ public partial class SettingsUI : Singleton<SettingsUI>
         UpdateAvailableResolutions();
 
         Debug.Log(Application.persistentDataPath);
-        PrintAllSettingValues();
     }
     private void OnDestroy()
     {
@@ -90,8 +90,10 @@ public partial class SettingsUI : Singleton<SettingsUI>
             case nameof(GameSettings.masterVolume): draft.masterVolume = Defaults.masterVolume; break;
             case nameof(GameSettings.musicVolume): draft.musicVolume = Defaults.musicVolume; break;
             case nameof(GameSettings.sfxVolume): draft.sfxVolume = Defaults.sfxVolume; break;
-            case nameof(GameSettings.mouseSensitivity): draft.mouseSensitivity = Defaults.mouseSensitivity; break;
-            case nameof(GameSettings.gamepadSensitivity): draft.gamepadSensitivity = Defaults.gamepadSensitivity; break;
+            case "sensitivity": // One slider for both devices
+                if (InputManager.Instance.IsGamepad) draft.gamepadSensitivity = Defaults.gamepadSensitivity;
+                else draft.mouseSensitivity = Defaults.mouseSensitivity;
+                break;
             default:
                 Debug.LogError($"Setting not found: {settingName}");
                 return;
@@ -166,16 +168,11 @@ public partial class SettingsUI : Singleton<SettingsUI>
     #endregion
 
     #region CONTROLS SETTINGS
-    public void SetMouseSensitivity(float sensitivity) // Parameter: 1-30 -> 0.1-3.0
+    public void SetSensitivity(float sensitivity) // Parameter: 1-30 -> 0.1-3.0. Edits the value of the active device
     {
         if (!CanEdit) return;
-        draft.mouseSensitivity = sensitivity / 10f;
-        PreviewDraft();
-    }
-    public void SetGamepadSensitivity(float sensitivity) // Parameter: 1-30 -> 0.1-3.0
-    {
-        if (!CanEdit) return;
-        draft.gamepadSensitivity = sensitivity / 10f;
+        if (InputManager.Instance.IsGamepad) draft.gamepadSensitivity = sensitivity / 10f;
+        else draft.mouseSensitivity = sensitivity / 10f;
         PreviewDraft();
     }
     public void SetInvertedLookDirection(bool isOn)
@@ -203,8 +200,8 @@ public partial class SettingsUI : Singleton<SettingsUI>
         try
         {
             // Graphics
-            fovSlider.UpdateSlider(draft.fov, draft.fov.ToString(), NotDefault(draft.fov, Defaults.fov));
-            RefreshPercentSlider(renderScaleSlider, draft.renderScale, Defaults.renderScale);
+            RefreshSlider(fovSlider, s => s.fov); // 30-120
+            RefreshSlider(renderScaleSlider, s => s.renderScale, 100f, "0'%'"); // 0.1-2.0 -> 10-200%
             windowModeDropdown.SetValueWithoutNotify(Mathf.Clamp((int)draft.windowMode - 1, 0, 2));
             if (availableResolutions.Count > 0)
             {
@@ -212,19 +209,13 @@ public partial class SettingsUI : Singleton<SettingsUI>
             }
 
             // Audio
-            RefreshPercentSlider(masterVolumeSlider, draft.masterVolume, Defaults.masterVolume);
-            RefreshPercentSlider(musicVolumeSlider, draft.musicVolume, Defaults.musicVolume);
-            RefreshPercentSlider(sfxVolumeSlider, draft.sfxVolume, Defaults.sfxVolume);
+            RefreshSlider(masterVolumeSlider, s => s.masterVolume, 100f, "0'%'"); // 0-1 -> 0-100%
+            RefreshSlider(musicVolumeSlider, s => s.musicVolume, 100f, "0'%'"); // 0-1 -> 0-100%
+            RefreshSlider(sfxVolumeSlider, s => s.sfxVolume, 100f, "0'%'"); // 0-1 -> 0-100%
 
             // Controls
-            if (InputManager.Instance.CurrentDeviceType == InputManager.DeviceType.Keyboard)
-            {
-                RefreshSensitivitySlider(sensitivitySlider, draft.mouseSensitivity, Defaults.mouseSensitivity);
-            }
-            else
-            {
-                RefreshSensitivitySlider(sensitivitySlider, draft.gamepadSensitivity, Defaults.gamepadSensitivity);
-            }
+            bool keyboard = InputManager.Instance.CurrentDeviceType == InputManager.DeviceType.Keyboard;
+            RefreshSlider(sensitivitySlider, s => keyboard ? s.mouseSensitivity : s.gamepadSensitivity, 10f);
             gamepadInvertYToggle.SetIsOnWithoutNotify(draft.gamepadInvertY);
         }
         finally
@@ -233,19 +224,15 @@ public partial class SettingsUI : Singleton<SettingsUI>
         }
     }
 
-    // Sliders are whole numbers in the Inspector
-    // Maybe making functions within functions like this is overkill. IDK.
-    private static void RefreshPercentSlider(SettingSlider slider, float value, float defaultValue) // value: 0-1 (volume) or 0.1-2 (render scale)
+    // I am very smart. Refreshes a single slider, using a selector to get the value from the draft and the default settings.
+    private void RefreshSlider(SettingSlider slider, Func<GameSettings, float> selector, float scale = 1f, string format = "0.#")
     {
-        float percent = Mathf.Round(value * 100f);
-        slider.UpdateSlider(percent, percent + "%", NotDefault(value, defaultValue));
-    }
-    private static void RefreshSensitivitySlider(SettingSlider slider, float value, float defaultValue) // value: 0.1-3.0, slider: 1-30
-    {
-        slider.UpdateSlider(Mathf.Round(value * 10f), value.ToString(), NotDefault(value, defaultValue));
-    }
-    private static bool NotDefault(float value, float defaultValue) => !Mathf.Approximately(value, defaultValue);
+        float value = selector(draft);
+        float shown = value * scale;
+        bool notDefault = !Mathf.Approximately(value, selector(Defaults));
 
+        slider.UpdateSlider(shown, shown.ToString(format), notDefault);
+    }
     private void UpdateAvailableResolutions() // Rebuilds availableResolutions and the dropdown options
     {
         availableResolutions.Clear();
@@ -270,19 +257,9 @@ public partial class SettingsUI : Singleton<SettingsUI>
         int index = availableResolutions.FindIndex(r => r.x == width && r.y == height);
         return index >= 0 ? index : availableResolutions.Count - 1; // Not supported by this monitor: show the highest one
     }
-    #endregion
-
-    public void SaveChanges() // Used when the player confirms changes in the prompt OR hits the save button / Confirm key in the options menu
-    {
-        if (draft == null) return;
-        SettingsService.Instance.Save(draft); // Writes the file and applies everything, including the expensive settings
-    }
     private bool HasUnsavedChanges()
     {
         return draft != null && !draft.IsSameAs(SettingsService.Instance.Current);
     }
-    public void PrintAllSettingValues()
-    {
-        Debug.Log("Saved settings:\n" + JsonUtility.ToJson(SettingsService.Instance.Current, true));
-    }
+    #endregion
 }

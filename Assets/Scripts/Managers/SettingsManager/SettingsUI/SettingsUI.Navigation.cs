@@ -17,7 +17,6 @@ public partial class SettingsUI
         optionsMenuCanvas.SetActive(true);
         generalSettingsButton.Select();
         OpenSettingsPanel(generalSettingsPanel);
-        RefreshUI();
     }
     /// <summary>
     /// Used by the back button in the options menu. Checks for unsaved changes.
@@ -46,12 +45,12 @@ public partial class SettingsUI
         if (panelToOpen == graphicsSettingsPanel)
         {
             UpdateAvailableResolutions(); // Technically the monitor may have changed since the last time
-            RefreshUI();
         }
         if (panelToOpen == controlsSettingsPanel)
         {
             UpdateKeyRebindButtons();
         }
+        RefreshUI();
     }
     /// <summary>
     /// Used by the "Reset to Default" button in the options menu. Saves the defaults immediately.
@@ -100,5 +99,10 @@ public partial class SettingsUI
         {
             MainMenu.Instance.ReturnToMainMenu();
         }
+    }
+    public void SaveChanges() // Used when the player confirms changes in the prompt OR hits the save button / Confirm key in the options menu
+    {
+        if (draft == null) return;
+        SettingsService.Instance.Save(draft); // Writes the file and applies everything, including the expensive settings
     }
 }

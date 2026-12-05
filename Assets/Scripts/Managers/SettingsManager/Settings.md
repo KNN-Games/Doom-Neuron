@@ -1,19 +1,20 @@
-# How to add a new setting
+## How to add a new setting
 
-1. GameSettings: Add a field with it's default value. Modify Validate() to Clamp it's value from minimum to maximum.
-2. 
+1. GameSettings: Add a field with it's default value. Modify Validate() to Clamp its value from minimum to maximum.
+2. SettingsUI: 
+   - Add a `[SerializeField] private` reference to the UI
+   - Add a public Set method. Connect that method to the UI object in inspector. 
+   - Modify `RefreshUI()` to also reflect the new setting.
+   - Modify `ResetSetting(string settingName)` to have a case for the new setting.
+3. Add a method that is a listener to where that setting should be applied (SettingsApplier for generic)
 
+## How settings work:
 
+When the game starts it reads a saved GameSettings and creates a new, default one if it doesn't exist.
 
-/// Flow:
-/// - Opening the menu creates the draft (a copy of SettingsService.Current).
-/// - Every Set... method (connected to the controls in the Inspector) changes the draft and calls SettingsService.Preview(),
-///   so the player sees/hears the change immediately, but nothing is saved.
-/// - Save writes the draft to disk (SettingsService.Save). Discard calls SettingsService.Revert() and throws the draft away.
-///
-/// When adding a new setting you have to:
-/// 1. Add the field to GameSettings (and clamp it in GameSettings.Validate()).
-/// 2. Add the UI reference here and a public Set... method. Connect that method to the control in the Inspector.
-/// 3. Show the value in RefreshUI().
-/// 4. Make a listener (SettingsApplier, PlayerController...) apply the value in its Apply method.
-/// </remarks>
+When opening settings menu:
+
+1. A `draft` is created (copy of `Current` settings).
+2. Every time you change something only the `draft` is modified, its values are immediately applied to game (not all values work with draft because either rapid changes would cause lag or it doesn't make sense)
+3. If you save the `draft` is set as the new true source of setting values and saved to disk. `draft` becomes the new `Current`.
+4. If you discard the `draft` the values are set to those from `Current` and `draft` is discarded.

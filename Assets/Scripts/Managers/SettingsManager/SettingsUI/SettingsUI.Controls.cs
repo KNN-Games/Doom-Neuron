@@ -64,10 +64,10 @@ public partial class SettingsUI
         }
     }
     private readonly List<RebindEntry> rebinds = new(); // Filled in Start()
-    private bool isRebinding; // Prevents starting a second rebind while one is in progress
 
     // The asset that holds all actions. Key bindings are saved to GameSettings as the overrides of this whole asset
     private InputActionAsset InputAsset => jumpAction.action.actionMap.asset;
+    private InputActionRebindingExtensions.RebindingOperation rebindOperation; // Null when not rebinding
 
     /// <summary>
     /// Turns a binding path into text or sprite for the button. 
@@ -138,27 +138,34 @@ public partial class SettingsUI
     /// <summary>
     /// Perform an interactive rebind
     /// </summary>
+    /// <remarks>
+    /// We allow to bind multiple keys to the same actions because its funny
+    /// </remarks>
     private void BeginRebind(RebindEntry entry, DeviceType device)
     {
-        if (isRebinding) return;
+        if (rebindOperation != null) return;
         int bindingIndex = FindBinding(entry.Action, device);
         if (bindingIndex < 0) return;
+        // ADD HERE: Some UI element should appear that blocks all other buttons and tells the player to press a key or button.
+        // DO THIS ONCE Dawid CHANGES GAME MANAGER PREFAB, SO IT DOESN"T GET OVERWRITTEN
 
-        string cancelKey = device == DeviceType.Keyboard ? "<Keyboard>/escape" : "<Gamepad>/start";
+        string cancelKey = device == DeviceType.Keyboard ? "<Keyboard>/escape" : "<Gamepad>/select";
         bool wasEnabled = entry.Action.enabled;
-        isRebinding = true;
+        rebindOperation = entry.Action.PerformInteractiveRebinding(bindingIndex); // Initialize the rebind operation
         ChangeBindingsText(true);
         entry.Action.Disable();
 
-        // Perform an interactive rebind. Man, just look at the Unity documentation
-        entry.Action.PerformInteractiveRebinding(bindingIndex)
+        // Perform an interactive rebind. Look at the Unity documentation.
+        rebindOperation
             .WithControlsHavingToMatchPath(DevicePath(device))
             .WithCancelingThrough(cancelKey)
             .OnComplete(operation =>
             {
                 FinishRebind(operation, entry, wasEnabled);
                 Debug.Log($"{entry.Action.name} rebound to {entry.Action.bindings[bindingIndex].effectivePath}");
-                if (draft == null) return; // The menu was closed during the rebind (should not be possible)
+                if (draft == null) return; // The menu was closed during the rebind (should not be possible), REMOVE WHEN UI BLOCKER ADDED
+                InputBinding binding = entry.Action.bindings[bindingIndex];
+                if (binding.overridePath == binding.path) entry.Action.RemoveBindingOverride(bindingIndex); // Same as default
                 draft.bindingOverridesJson = ReadOverridesJson(); // The new key is now a part of the draft
                 PreviewDraft();
                 UpdateKeyRebindButtons();
@@ -175,14 +182,14 @@ public partial class SettingsUI
         operation.Dispose();
         if (wasEnabled) entry.Action.Enable();
         ChangeBindingsText(false);
-        isRebinding = false;
+        rebindOperation = null;
     }
     /// <summary>
     /// Set one key back to the default (used by the reset button next to the rebind button)
     /// </summary>
     private void ResetBinding(RebindEntry entry, DeviceType device)
     {
-        if (!CanEdit || isRebinding) return;
+        if (!CanEdit || rebindOperation != null) return;
         int bindingIndex = FindBinding(entry.Action, device);
         if (bindingIndex < 0) return;
 
@@ -225,5 +232,6 @@ public partial class SettingsUI
     {
         if (!controlsSettingsPanel.activeInHierarchy) return; // Menu closed or another panel is open
         UpdateKeyRebindButtons();
+        RefreshUI();
     }
 }
