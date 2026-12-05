@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Events;
 using UnityEngine.InputSystem;
 
 /// <summary>
@@ -115,24 +116,13 @@ public class InputManager : Singleton<InputManager>
     #endregion
 
     #region UI MAP
-    public void OnConfirm(InputAction.CallbackContext context) // TODO(#24) "Optimize InputManager"
+    public UnityEvent OnConfirmPressed = new UnityEvent();
+
+    public void OnConfirm(InputAction.CallbackContext context)
     {
         if (!context.started) return;
-        if (CheatsManager.Instance.IsConsoleActive) // If cheats menu is open: Submit command
-        {
-            CheatsManager.Instance.SubmitCommand();
-            return;
-        }
-        if (OptionsMenu.Instance.IsOptionsMenuOpen) // If options menu is open: Save changes
-        {
-            OptionsMenu.Instance.SaveChanges();
-            return;
-        }
-        if (MainMenu.Instance.isInSplashScreen) // If splash screen is open: skip it
-        {
-            MainMenu.Instance.EndSplashScreen();
-            return;
-        }
+
+        OnConfirmPressed.Invoke();
     }
     #endregion
 
