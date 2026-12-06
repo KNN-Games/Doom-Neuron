@@ -17,7 +17,6 @@ public class CheatsManager : Singleton<CheatsManager>
     [SerializeField] private ScrollRect scrollRect;
     // Dictionary to hold command names and their corresponding actions
     private Dictionary<string, System.Action<string[]>> commands; // System.Action<string[]> is a delegate and that means it cannot be serialized
-    private bool isOpen = false;
     private bool IsPlayerPresent => PlayerController.Instance != null;
     private void Start()
     {
@@ -76,7 +75,7 @@ public class CheatsManager : Singleton<CheatsManager>
     }
     public void SubmitCommand()
     {
-        if (!isOpen) return;
+        if (!IsConsoleActive) return;
         string command = inputField.text;
         ExecuteCommand(command);
         inputField.text = "";

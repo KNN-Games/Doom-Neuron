@@ -157,6 +157,12 @@ public class InputManager : Singleton<InputManager>
     {
         if (!context.started) return;
         OnConfirmPressed?.Invoke();
+
+        // Debug: print the list of subscribers to OnConfirmPressed
+        
+        //var handlers = OnConfirmPressed?.GetInvocationList();
+        //var sb = new System.Text.StringBuilder($"OnConfirmPressed subscribers: {handlers?.Length ?? 0}");
+        //if (handlers != null) { foreach (var h in handlers) { sb.Append($"\n - {h.Target}.{h.Method.Name}"); }} Debug.Log(sb.ToString());
     }
     #endregion
 
