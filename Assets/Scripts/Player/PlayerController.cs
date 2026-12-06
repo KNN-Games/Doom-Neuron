@@ -37,11 +37,11 @@ public class PlayerController : Singleton<PlayerController>
     {
         base.Awake();
         DontDestroyOnLoad(gameObject);
+        characterController = GetComponent<CharacterController>();
     }
     private void Start()
     {
         playerTransform = GetComponent<Transform>();
-        characterController = GetComponent<CharacterController>();
         InputManager.Instance.UpdateCursorState();
         camera.fieldOfView = GameManager.Instance.fov;
         // These are also changed if player does stuff in OptionsMenu during gameplay (not in main menu)
@@ -53,7 +53,7 @@ public class PlayerController : Singleton<PlayerController>
     }
     private void Update()
     {
-        if (PlayerUI.Instance.isPaused) return;
+        if (GameManager.Instance.State != GameState.Playing) return;
 
         // WASD movement
         Vector3 movement = transform.right * moveInput.x + transform.forward * moveInput.y;
@@ -111,6 +111,14 @@ public class PlayerController : Singleton<PlayerController>
         //Debug.Log("Updated sensitivity");
     }
     // Used to get and set player location
+    public void Teleport(Vector3 position, Vector3 rotation)
+    {
+        // CharacterController overrides transform.position while enabled
+        characterController.enabled = false;
+        transform.position = position;
+        SetRotation(rotation);
+        characterController.enabled = true;
+    }
     public void SetRotation(Vector3 rotation)
     {
         transform.rotation = Quaternion.Euler(0f, rotation.y, 0f);
