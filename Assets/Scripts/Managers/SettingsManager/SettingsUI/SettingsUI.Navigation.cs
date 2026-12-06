@@ -17,6 +17,7 @@ public partial class SettingsUI
         optionsMenuCanvas.SetActive(true);
         generalSettingsButton.Select();
         OpenSettingsPanel(generalSettingsPanel);
+        InputManager.Instance.OnConfirmPressed += SaveChanges;
     }
     /// <summary>
     /// Used by the back button in the options menu. Checks for unsaved changes.
@@ -99,10 +100,11 @@ public partial class SettingsUI
         {
             MainMenu.Instance.ReturnToMainMenu();
         }
+        InputManager.Instance.OnConfirmPressed -= SaveChanges;
     }
     public void SaveChanges() // Used when the player confirms changes in the prompt OR hits the save button / Confirm key in the options menu
     {
-        if (draft == null) return;
+        if (!IsOptionsMenuOpen || !CanEdit) return;
         SettingsService.Instance.Save(draft); // Writes the file and applies everything, including the expensive settings
     }
 }

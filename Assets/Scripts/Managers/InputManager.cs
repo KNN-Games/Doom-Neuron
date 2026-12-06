@@ -11,13 +11,14 @@ using UnityEngine.InputSystem.XInput;
 public class InputManager : Singleton<InputManager>
 {
     public event Action DeviceChanged; // Fired when the player switches between keyboard and gamepad
-    private PlayerInput playerInput;
+    public event Action OnConfirmPressed;
     // DEVICE TYPE
     public enum DeviceType { Keyboard, Xbox, PlayStation, GenericGamepad, }
     public DeviceType CurrentDeviceType { get; private set; }
     public bool IsGamepad => CurrentDeviceType != DeviceType.Keyboard; // Shortcut for "any gamepad"
 
     private bool IsPlayerPresent => playerController != null;
+    private PlayerInput playerInput;
     private PlayerController playerController;
     private PlayerUI playerUI;
 
@@ -152,24 +153,10 @@ public class InputManager : Singleton<InputManager>
     #endregion
 
     #region UI MAP
-    public void OnConfirm(InputAction.CallbackContext context) // TODO(#24) "Optimize InputManager"
+    public void OnConfirm(InputAction.CallbackContext context)
     {
         if (!context.started) return;
-        if (CheatsManager.Instance.IsConsoleActive) // If cheats menu is open: Submit command
-        {
-            CheatsManager.Instance.SubmitCommand();
-            return;
-        }
-        if (SettingsUI.Instance.IsOptionsMenuOpen) // If options menu is open: Save changes
-        {
-            SettingsUI.Instance.SaveChanges();
-            return;
-        }
-        if (MainMenu.Instance.isInSplashScreen && MainMenu.Instance != null) // If splash screen is open: skip it
-        {
-            MainMenu.Instance.EndSplashScreen();
-            return;
-        }
+        OnConfirmPressed?.Invoke();
     }
     #endregion
 

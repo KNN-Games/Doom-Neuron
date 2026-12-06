@@ -67,13 +67,14 @@ public partial class SettingsUI : Singleton<SettingsUI>
 
         UpdateAvailableResolutions();
 
-        Debug.Log(Application.persistentDataPath);
+        //Debug.Log(Application.persistentDataPath);
     }
     private void OnDestroy()
     {
         if (InputManager.Instance != null) // It may already be destroyed when the game closes
         {
             InputManager.Instance.DeviceChanged -= OnDeviceChanged;
+            InputManager.Instance.OnConfirmPressed -= SaveChanges;
         }
     }
 

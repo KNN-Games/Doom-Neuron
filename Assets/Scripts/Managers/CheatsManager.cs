@@ -35,36 +35,43 @@ public class CheatsManager : Singleton<CheatsManager>
             {"difficulty", SetDifficulty},
             {"diff", SetDifficulty}
         };
-        InputManager.Instance.OnConfirmPressed += SubmitCommand;
     }
-    private void OnDestroy()
-    {
-        InputManager.Instance.OnConfirmPressed -= SubmitCommand;
-    }
-
 
     #region CONSOLE MANAGEMENT
     public void ToggleConsole()
     {
-        isOpen = !isOpen;
-        consolePanel.SetActive(isOpen);
+        SetConsoleOpen(!IsConsoleActive);
+    }
+    private void SetConsoleOpen(bool open)
+    {
+        consolePanel.SetActive(open);
 
-        if (IsPlayerPresent)
+        // Always unsubscribe first to guarantee we never subscribe twice
+        InputManager.Instance.OnConfirmPressed -= SubmitCommand;
+        if (open)
         {
-            PlayerUI ui = PlayerUI.Instance;
-            if (isOpen) // Open console
-            {
-                inputField.ActivateInputField();
-                ui.PauseGame();
-            }
-            else if (ui.isPaused && !ui.pauseMenu.activeSelf) // Close console
-            {
-                ui.UnpauseGame();
-            }
-        }
-        else if (isOpen)
-        {
+            InputManager.Instance.OnConfirmPressed += SubmitCommand;
             inputField.ActivateInputField();
+        }
+
+        if (!IsPlayerPresent) return; // No player means no pause handling (e.g. main menu)
+
+        PlayerUI ui = PlayerUI.Instance;
+        if (open)
+        {
+            ui.PauseGame();
+        }
+        else if (ui.isPaused && !ui.pauseMenu.activeSelf)
+        {
+            ui.UnpauseGame();
+        }
+    }
+    private void OnDisable()
+    {
+        // Safety net: do not leave a dangling subscription if this object is disabled/destroyed
+        if (InputManager.Instance != null)
+        {
+            InputManager.Instance.OnConfirmPressed -= SubmitCommand;
         }
     }
     public void SubmitCommand()
