@@ -36,7 +36,14 @@ public class PlayerUI : Singleton<PlayerUI>
     {
         hud.SetActive(state == GameState.Playing);
         deathScreen.SetActive(state == GameState.Dead);
-        if (state == GameState.Dead) respawnButton.Select();
+        if (state == GameState.Dead) SelectNextFrame(respawnButton);
+    }
+    // The key that caused the change (e.g. Enter in console) would otherwise click the button in the same frame
+    // it's temporary solution before whole UI refactor
+    private async void SelectNextFrame(Selectable selectable)
+    {
+        await Awaitable.NextFrameAsync();
+        if (selectable != null) selectable.Select();
     }
 
     #region PAUSE MENU
