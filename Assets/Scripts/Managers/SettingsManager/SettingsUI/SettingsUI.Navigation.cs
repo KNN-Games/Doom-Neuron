@@ -1,22 +1,24 @@
 using UnityEngine;
 
 /// <summary>
-/// This file contains the navigation logic for the OptionsMenu.
+/// This file contains the navigation logic for the SettingsUI.
 /// </summary>
-public partial class OptionsMenu
+public partial class SettingsUI
 {
     /// <summary>
     /// Open the options menu. Used by PlayerUI.cs and MainMenu.cs to open the options menu.
     /// </summary>
     public void OpenOptionsMenu()
     {
+        // Make sure the game shows the saved values before we start previewing changes
+        SettingsService.Instance.Revert();
+        draft = SettingsService.Instance.Current.Clone(); // From now on edit a copy
+
         optionsMenuCanvas.SetActive(true);
         GameManager.Instance.RequestPause(this);
         generalSettingsButton.Select();
         OpenSettingsPanel(generalSettingsPanel);
-
-        // Reset preview state to the last persisted values whenever the menu opens.
-        ApplySavedValues();
+        InputManager.Instance.OnConfirmPressed += SaveChanges;
     }
     /// <summary>
     /// Used by the back button in the options menu. Checks for unsaved changes.
@@ -39,46 +41,32 @@ public partial class OptionsMenu
     {
         generalSettingsPanel.SetActive(panelToOpen == generalSettingsPanel);
         graphicsSettingsPanel.SetActive(panelToOpen == graphicsSettingsPanel);
-        if (panelToOpen == graphicsSettingsPanel)
-        {
-            UpdateAvailableResolutions();
-        }
         audioSettingsPanel.SetActive(panelToOpen == audioSettingsPanel);
         controlsSettingsPanel.SetActive(panelToOpen == controlsSettingsPanel);
+
+        if (panelToOpen == graphicsSettingsPanel)
+        {
+            UpdateAvailableResolutions(); // Technically the monitor may have changed since the last time
+        }
         if (panelToOpen == controlsSettingsPanel)
         {
             UpdateKeyRebindButtons();
         }
+        RefreshUI();
     }
     /// <summary>
-    /// Used by the "Reset to Default" button in the options menu.
+    /// Used by the "Reset to Default" button in the options menu. Saves the defaults immediately.
     /// </summary>
     public void ResetSettings()
     {
-        foreach (var setting in allSettings)
+        SettingsService.Instance.Save(new GameSettings()); // Applies the defaults to the game and writes them to disk
+        draft = SettingsService.Instance.Current.Clone();
+        RefreshUI();
+        if (controlsSettingsPanel.activeInHierarchy)
         {
-            setting.ResetToDefault();
-            setting.InvokeChangeSettingFunction();
+            UpdateKeyRebindButtons();
         }
-        SaveChanges();
-        BackToMenu();
         Debug.Log("Resetting settings to default values");
-    }
-    /// <summary>
-    /// Used by the "Reset specific setting" button in the options menu. (rn only used for sliders)
-    /// </summary>
-    /// <param name="settingName">The name of the setting to reset.</param>
-    public void ResetSetting(string settingName)
-    {
-        foreach (var setting in allSettings)
-        {
-            if (setting.Key != settingName) continue;
-            setting.ResetToDefault();
-            setting.InvokeChangeSettingFunction();
-            Debug.Log("Reset setting: " + settingName);
-            return;
-        }
-        Debug.LogError("Setting not found");
     }
     /// <summary>
     /// Used by the "Confirm" button in the "Confirm Changes" prompt.
@@ -93,7 +81,7 @@ public partial class OptionsMenu
     /// </summary>
     public void Discard()
     {
-        ApplySavedValues();
+        SettingsService.Instance.Revert(); // The game goes back to the saved values (the draft is thrown away in ExitSettings)
         ExitSettings();
     }
     /// <summary>
@@ -106,6 +94,7 @@ public partial class OptionsMenu
     }
     private void ExitSettings()
     {
+        draft = null; // The menu is closed, so there is nothing to edit
         saveChangesPrompt.SetActive(false);
         optionsMenuCanvas.SetActive(false);
         GameManager.Instance.ReleasePause(this);
@@ -113,5 +102,11 @@ public partial class OptionsMenu
         {
             MainMenu.Instance.ReturnToMainMenu();
         }
+        InputManager.Instance.OnConfirmPressed -= SaveChanges;
+    }
+    public void SaveChanges() // Used when the player confirms changes in the prompt OR hits the save button / Confirm key in the options menu
+    {
+        if (!IsOptionsMenuOpen || !CanEdit) return;
+        SettingsService.Instance.Save(draft); // Writes the file and applies everything, including the expensive settings
     }
 }

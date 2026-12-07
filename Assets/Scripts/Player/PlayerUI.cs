@@ -60,21 +60,21 @@ public class PlayerUI : Singleton<PlayerUI>
     }
     public void OpenPauseMenu()
     {
-        if (OptionsMenu.Instance.IsOptionsMenuOpen) return; // If options are active don't do anything
+        if (SettingsUI.Instance.IsOptionsMenuOpen) return; // If options are active don't do anything
         GameManager.Instance.RequestPause(this);
         pauseMenu.SetActive(true);
         resumeButton.Select(); // Select resume button by default for non-mouse navigation
     }
     public void ClosePauseMenu()
     {
-        if (OptionsMenu.Instance.IsOptionsMenuOpen) return; // If options are active don't do anything
+        if (SettingsUI.Instance.IsOptionsMenuOpen) return; // If options are active don't do anything
         backToMainMenuPrompt.SetActive(false);
         pauseMenu.SetActive(false);
         GameManager.Instance.ReleasePause(this);
     }
     public void OpenSettings() // Activated via Canvas button
     {
-        OptionsMenu.Instance.OpenOptionsMenu();
+        SettingsUI.Instance.OpenOptionsMenu();
     }
     #endregion
 

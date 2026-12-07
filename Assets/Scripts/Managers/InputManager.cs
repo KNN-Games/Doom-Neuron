@@ -1,6 +1,8 @@
-using UnityEngine;
 using System;
+using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.DualShock;
+using UnityEngine.InputSystem.XInput;
 
 /// <summary>
 /// Handles the PlayerInput component. Make sure that component uses functions only from this script
@@ -8,10 +10,15 @@ using UnityEngine.InputSystem;
 [RequireComponent(typeof(PlayerInput))]
 public class InputManager : Singleton<InputManager>
 {
-    public string CurrentDevice { get; private set; }
+    public event Action DeviceChanged; // Fired when the player switches between keyboard and gamepad
     public event Action OnConfirmPressed;
-    [HideInInspector] public PlayerInput playerInput;
+    // DEVICE TYPE
+    public enum DeviceType { Keyboard, Xbox, PlayStation, GenericGamepad, }
+    public DeviceType CurrentDeviceType { get; private set; }
+    public bool IsGamepad => CurrentDeviceType != DeviceType.Keyboard; // Shortcut for "any gamepad"
+
     private bool IsPlayerPresent => playerController != null;
+    private PlayerInput playerInput;
     private PlayerController playerController;
     private PlayerUI playerUI;
 
@@ -75,7 +82,7 @@ public class InputManager : Singleton<InputManager>
     }
     public void UpdateCursorState()
     {
-        bool showCursor = (GameManager.Instance == null || GameManager.Instance.State != GameState.Playing) && CurrentDevice != "Gamepad";
+        bool showCursor = (GameManager.Instance == null || GameManager.Instance.State != GameState.Playing) && !IsGamepad;
         Cursor.lockState = showCursor ? CursorLockMode.None : CursorLockMode.Locked;
         Cursor.visible = showCursor;
     }
@@ -94,17 +101,46 @@ public class InputManager : Singleton<InputManager>
     }
     public void OnDeviceChange()
     {
-        if (playerInput == null) return; // Prevents errors if playerInput is null (before Awake()??? weird)
-        if (playerInput.currentControlScheme == CurrentDevice) return; // Prevent spamming the log if the device is the same as last time
+        if (playerInput == null) return;
 
-        CurrentDevice = playerInput.currentControlScheme;
+        DeviceType newType = GetInputDeviceType();
+        if (newType == CurrentDeviceType) return; // Nothing changed
+
+        CurrentDeviceType = newType;
         UpdateCursorState();
-        if (IsPlayerPresent)
+        DeviceChanged?.Invoke();
+
+        Debug.Log($"Device change: {CurrentDeviceType}");
+    }
+    private DeviceType GetInputDeviceType()
+    {
+        if (playerInput.currentControlScheme != "Gamepad") return DeviceType.Keyboard;
+
+        // Assume that gamepad is used. Decide which type.
+        var pad = Gamepad.current;
+        if (pad == null)
         {
-            PlayerController.Instance.UpdateSensitivity();
+            Debug.LogWarning("Control scheme is Gamepad, but no gamepad found, assuming keyboard");
+            return DeviceType.Keyboard;
         }
 
-        Debug.Log($"Device change: {CurrentDevice}");
+        // Check the type of the gamepad using the Input System's device classes
+        if (pad is XInputController) return DeviceType.Xbox;
+        if (pad is DualShockGamepad) return DeviceType.PlayStation;
+
+        // Fallback: check by name/manufacturer reported by the system
+        string name = pad.device.description.product ?? string.Empty;
+        string manufacturer = pad.device.description.manufacturer ?? string.Empty;
+
+        if (name.Contains("Xbox", StringComparison.OrdinalIgnoreCase)) return DeviceType.Xbox;
+
+        // Check for PlayStation controllers by name or manufacturer
+        if (name.Contains("DualSense", StringComparison.OrdinalIgnoreCase) ||
+            name.Contains("Wireless Controller", StringComparison.OrdinalIgnoreCase) ||
+            manufacturer.Contains("Sony", StringComparison.OrdinalIgnoreCase))
+            return DeviceType.PlayStation;
+
+        return DeviceType.GenericGamepad;
     }
     #endregion
 
@@ -135,6 +171,12 @@ public class InputManager : Singleton<InputManager>
     {
         if (!context.started) return;
         OnConfirmPressed?.Invoke();
+
+        // Debug: print the list of subscribers to OnConfirmPressed
+        
+        //var handlers = OnConfirmPressed?.GetInvocationList();
+        //var sb = new System.Text.StringBuilder($"OnConfirmPressed subscribers: {handlers?.Length ?? 0}");
+        //if (handlers != null) { foreach (var h in handlers) { sb.Append($"\n - {h.Target}.{h.Method.Name}"); }} Debug.Log(sb.ToString());
     }
     #endregion
 

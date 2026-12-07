@@ -77,7 +77,7 @@ public class MainMenu : Singleton<MainMenu>
     public void OpenSettings()
     {
         mainMenuPanel.SetActive(false);
-        OptionsMenu.Instance.OpenOptionsMenu();
+        SettingsUI.Instance.OpenOptionsMenu();
     }
     public void StartCreditsSequence() // TODO(#22) "Create credits sequence"
     {

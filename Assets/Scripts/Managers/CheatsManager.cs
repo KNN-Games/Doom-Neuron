@@ -17,7 +17,6 @@ public class CheatsManager : Singleton<CheatsManager>
     [SerializeField] private ScrollRect scrollRect;
     // Dictionary to hold command names and their corresponding actions
     private Dictionary<string, System.Action<string[]>> commands; // System.Action<string[]> is a delegate and that means it cannot be serialized
-    private bool isOpen = false;
     private bool IsPlayerPresent => PlayerController.Instance != null;
     private void Start()
     {
@@ -35,22 +34,22 @@ public class CheatsManager : Singleton<CheatsManager>
             {"difficulty", SetDifficulty},
             {"diff", SetDifficulty}
         };
-        InputManager.Instance.OnConfirmPressed += SubmitCommand;
     }
-    private void OnDestroy()
-    {
-        InputManager.Instance.OnConfirmPressed -= SubmitCommand;
-    }
-
 
     #region CONSOLE MANAGEMENT
     public void ToggleConsole()
     {
-        isOpen = !isOpen;
-        consolePanel.SetActive(isOpen);
+        SetConsoleOpen(!IsConsoleActive);
+    }
+    private void SetConsoleOpen(bool open)
+    {
+        consolePanel.SetActive(open);
 
-        if (isOpen)
+        // Always unsubscribe first to guarantee we never subscribe twice
+        InputManager.Instance.OnConfirmPressed -= SubmitCommand;
+        if (open)
         {
+            InputManager.Instance.OnConfirmPressed += SubmitCommand;
             inputField.ActivateInputField();
             GameManager.Instance.RequestPause(this);
         }
@@ -59,9 +58,17 @@ public class CheatsManager : Singleton<CheatsManager>
             GameManager.Instance.ReleasePause(this); // The game stays paused if something else (e.g. pause menu) still holds a pause
         }
     }
+    private void OnDisable()
+    {
+        // Safety net: do not leave a dangling subscription if this object is disabled/destroyed
+        if (InputManager.Instance != null)
+        {
+            InputManager.Instance.OnConfirmPressed -= SubmitCommand;
+        }
+    }
     public void SubmitCommand()
     {
-        if (!isOpen) return;
+        if (!IsConsoleActive) return;
         string command = inputField.text;
         ExecuteCommand(command);
         inputField.text = "";
@@ -164,7 +171,7 @@ public class CheatsManager : Singleton<CheatsManager>
     }
     private void PrintSettingInfo(string[] args)
     {
-        OptionsMenu.Instance.PrintAllSettingValues();
+        SettingsService.PrintAllSettingValues();
         Write("Look in the console to see the values");
     }
     private void PrintSaveInfo(string[] args)

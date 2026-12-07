@@ -16,7 +16,7 @@ public class RebindButton : MonoBehaviour
     public void ResetSetting()
     {
         resetAction?.Invoke();
-        OptionsMenu.Instance.UpdateKeyRebindButtons(); // Update UI
+        SettingsUI.Instance.UpdateKeyRebindButtons(); // Update UI
         button.Select();
     }
     public void UpdateButton(string text, bool valueNotDefault)
