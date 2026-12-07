@@ -15,6 +15,7 @@ public partial class SettingsUI
         draft = SettingsService.Instance.Current.Clone(); // From now on edit a copy
 
         optionsMenuCanvas.SetActive(true);
+        GameManager.Instance.RequestPause(this);
         generalSettingsButton.Select();
         OpenSettingsPanel(generalSettingsPanel);
         InputManager.Instance.OnConfirmPressed += SaveChanges;
@@ -96,6 +97,7 @@ public partial class SettingsUI
         draft = null; // The menu is closed, so there is nothing to edit
         saveChangesPrompt.SetActive(false);
         optionsMenuCanvas.SetActive(false);
+        GameManager.Instance.ReleasePause(this);
         if (MainMenu.Instance != null) // if in main menu reactivate it.
         {
             MainMenu.Instance.ReturnToMainMenu();

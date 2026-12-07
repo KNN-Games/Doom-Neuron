@@ -1,17 +1,16 @@
 using System;
 using TMPro;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 /// <summary>
-/// Handles the player's UI: Pause menu, HUD, death screen, console.
+/// Handles the player's UI: Pause menu, HUD, death screen.
+/// HUD and death screen follow GameManager.State, the pause menu holds a pause in GameManager while open.
 /// </summary>
 public class PlayerUI : Singleton<PlayerUI>
 {
-    [HideInInspector] public bool isPaused = false;
     [Header("References")]
-    public GameObject pauseMenu; // CheatsManager.cs needs this to be public
+    [SerializeField] private GameObject pauseMenu;
     [SerializeField] private Button resumeButton;
     [SerializeField] private GameObject backToMainMenuPrompt;
     [SerializeField] private Button backToMainMenuButton;
@@ -22,46 +21,49 @@ public class PlayerUI : Singleton<PlayerUI>
     [SerializeField] private GameObject deviceLostPrompt;
     [SerializeField] private Button deviceLostPromptButton;
 
-    #region PAUSE
-    public void PauseGame()
+    private void Start()
     {
-        isPaused = true;
-        Time.timeScale = 0f;
-        InputManager.Instance.UpdateCursorState();
-        hud.SetActive(false);
-        InputManager.Instance.SetActiveInputMap("UI");
-        //Debug.Log("Paused Game");
+        GameManager.Instance.StateChanged += OnStateChanged;
+        OnStateChanged(GameManager.Instance.State);
     }
-    public void UnpauseGame()
+    private void OnDestroy()
     {
-        if (PlayerHealth.Instance.IsDead) return; // Do not allow unpause if player is dead
-        isPaused = false;
-        Time.timeScale = 1f;
-        InputManager.Instance.UpdateCursorState();
-        hud.SetActive(true);
-        InputManager.Instance.SetActiveInputMap("Gameplay");
-        //Debug.Log("Unpaused Game");
+        if (GameManager.Instance == null) return;
+        GameManager.Instance.StateChanged -= OnStateChanged;
+        GameManager.Instance.ReleasePause(this); // Player is destroyed with the pause menu open when returning to main menu
     }
-    #endregion
-    
+    private void OnStateChanged(GameState state)
+    {
+        hud.SetActive(state == GameState.Playing);
+        deathScreen.SetActive(state == GameState.Dead);
+        if (state == GameState.Dead) SelectNextFrame(respawnButton);
+    }
+    // The key that caused the change (e.g. Enter in console) would otherwise click the button in the same frame
+    // it's temporary solution before whole UI refactor
+    private async void SelectNextFrame(Selectable selectable)
+    {
+        await Awaitable.NextFrameAsync();
+        if (selectable != null) selectable.Select();
+    }
+
     #region PAUSE MENU
     public void TogglePauseMenu()
     {
-        if (!isPaused) //open menu
-        {
-            OpenPauseMenu();
-        }
-        else //close menu
+        if (pauseMenu.activeSelf)
         {
             ClosePauseMenu();
+        }
+        else if (GameManager.Instance.State == GameState.Playing) // Not while dead, loading or paused by something else
+        {
+            OpenPauseMenu();
         }
     }
     public void OpenPauseMenu()
     {
         if (SettingsUI.Instance.IsOptionsMenuOpen) return; // If options are active don't do anything
+        GameManager.Instance.RequestPause(this);
         PauseGame();
         pauseMenu.SetActive(true);
-        hud.SetActive(false);
         resumeButton.Select(); // Select resume button by default for non-mouse navigation
     }
     public void ClosePauseMenu()
@@ -73,7 +75,7 @@ public class PlayerUI : Singleton<PlayerUI>
         }
         UnpauseGame();
         pauseMenu.SetActive(false);
-        hud.SetActive(true);
+        GameManager.Instance.ReleasePause(this);
     }
     public void OpenSettings() // Activated via Canvas button
     {
@@ -90,8 +92,7 @@ public class PlayerUI : Singleton<PlayerUI>
     }
     public void ConfirmReturn()
     {
-        Time.timeScale = 1f;
-        SceneManager.LoadScene("MainMenu");
+        _ = GameManager.Instance.LoadScene("MainMenu");
     }
     public void CancelReturn()
     {
@@ -116,18 +117,6 @@ public class PlayerUI : Singleton<PlayerUI>
     {
         PlayerHealth.Instance.Resurrect();
         SaveManager.Instance.LoadGame();
-        ClosePauseMenu();
-    }
-    public void ShowDeathScreen()
-    {
-        PauseGame();
-        deathScreen.SetActive(true);
-        respawnButton.Select();
-    }
-    public void HideDeathScreen()
-    {
-        UnpauseGame();
-        deathScreen.SetActive(false);
     }
     #endregion
 

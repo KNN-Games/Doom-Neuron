@@ -24,20 +24,9 @@ public class SaveData
         difficulty = GameManager.Instance.Difficulty;
         playTime = GameManager.Instance.playTime;
         lastPlayed = DateTime.Now.Ticks;
-        if(SceneManager.GetActiveScene().name == "MainMenu") // Are you starting a new game?
-        {
-            // New game defaults
-            sceneName = "TestArena";
-            playerPosition = Vector3.zero;
-            playerRotation = Vector3.zero;
-        }
-        else
-        {
-            // Save current game state
-            sceneName = SceneManager.GetActiveScene().name;
-            playerPosition = PlayerController.Instance.transform.position;
-            playerRotation = PlayerController.Instance.GetRotation();
-        }
+        sceneName = SceneManager.GetActiveScene().name;
+        playerPosition = PlayerController.Instance.transform.position;
+        playerRotation = PlayerController.Instance.GetRotation();
     }
     public void PrintSaveInfo()
     {

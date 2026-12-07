@@ -20,7 +20,7 @@ public class PlayerHealth : Singleton<PlayerHealth>
     // Health related values
     public int CurrentBlood { get; private set; } // this is player health/mana (that's the same thing in this game really)
     public int CurrentBlackBile { get; private set; } // alternative names: black damage, hard damage
-    public bool IsDead { get; private set; }
+    public bool IsDead => GameManager.Instance.State == GameState.Dead;
     private float damageReduction = 0; //0 means 0%, 1 means 100% (invincibility).
 
     private void Start()
@@ -76,17 +76,12 @@ public class PlayerHealth : Singleton<PlayerHealth>
     public void Die()
     {
         if (IsDead) return;
-        IsDead = true;
-        PlayerUI.Instance.ShowDeathScreen();
+        GameManager.Instance.PlayerDied();
         Debug.Log("You died!");
     }
     public void Resurrect() // Resurrect and/ top of player health
     {
-        if (IsDead)
-        {
-            IsDead = false;
-            PlayerUI.Instance.HideDeathScreen();
-        } // Resurrection if player is not dead just makes you max out health
+        GameManager.Instance.PlayerRevived(); // Resurrection if player is not dead just makes you max out health
         CurrentBlackBile = 0;
         CurrentBlood = maxBlood;
     }

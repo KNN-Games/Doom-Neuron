@@ -51,6 +51,11 @@ public class CheatsManager : Singleton<CheatsManager>
         {
             InputManager.Instance.OnConfirmPressed += SubmitCommand;
             inputField.ActivateInputField();
+            GameManager.Instance.RequestPause(this);
+        }
+        else
+        {
+            GameManager.Instance.ReleasePause(this); // The game stays paused if something else (e.g. pause menu) still holds a pause
         }
 
         if (!IsPlayerPresent) return; // No player means no pause handling (e.g. main menu)
