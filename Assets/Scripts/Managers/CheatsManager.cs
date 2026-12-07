@@ -57,18 +57,6 @@ public class CheatsManager : Singleton<CheatsManager>
         {
             GameManager.Instance.ReleasePause(this); // The game stays paused if something else (e.g. pause menu) still holds a pause
         }
-
-        if (!IsPlayerPresent) return; // No player means no pause handling (e.g. main menu)
-
-        PlayerUI ui = PlayerUI.Instance;
-        if (open)
-        {
-            ui.PauseGame();
-        }
-        else if (ui.isPaused && !ui.pauseMenu.activeSelf)
-        {
-            ui.UnpauseGame();
-        }
     }
     private void OnDisable()
     {

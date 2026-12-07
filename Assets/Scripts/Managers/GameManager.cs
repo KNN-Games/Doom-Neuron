@@ -20,6 +20,10 @@ public class GameManager : Singleton<GameManager>
     public float playTime; // Total playtime in seconds
     public float lastSaved;
     public Difficulty Difficulty { get; private set; } // current difficulty level
+    [SerializeField] private float fadeDuration = 0.3f;
+    // Everyone who currently wants the game paused (pause menu, console, options...). The game is paused while this is not empty.
+    private readonly HashSet<object> pauseSources = new();
+    private CanvasGroup fader;
 
     protected override void Awake()
     {
@@ -111,6 +115,7 @@ public class GameManager : Singleton<GameManager>
         catch (Exception e)
         {
             Debug.LogException(e);
+            // Maybe we should make the game crash here or something, better than a softlock in loading/
         }
         finally
         {

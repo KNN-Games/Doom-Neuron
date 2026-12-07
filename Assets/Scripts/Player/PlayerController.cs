@@ -107,13 +107,14 @@ public class PlayerController : Singleton<PlayerController>
         interactable.Interact();
     }
     // Used to get and set player location
-    public void Teleport(Vector3 position, Vector3 rotation)
+    public void Teleport(Vector3 position, Vector3 rotation, bool resetVelocity = true)
     {
         // CharacterController overrides transform.position while enabled
         characterController.enabled = false;
         transform.position = position;
         SetRotation(rotation);
         characterController.enabled = true;
+        if (resetVelocity) velocity = Vector3.zero;
     }
     public void SetRotation(Vector3 rotation)
     {
@@ -131,7 +132,13 @@ public class PlayerController : Singleton<PlayerController>
         SettingsService.Instance.Changed += ApplySettings;
         ApplySettings(SettingsService.Instance.Current, false);
     }
-    private void OnDisable() => SettingsService.Instance.Changed -= ApplySettings;
+    private void OnDisable()
+    {
+        if (SettingsService.Instance != null)
+        {
+            SettingsService.Instance.Changed -= ApplySettings;
+        }
+    } 
 
     private void ApplySettings(GameSettings s, bool isPreview)
     {

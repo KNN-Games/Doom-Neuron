@@ -62,18 +62,13 @@ public class PlayerUI : Singleton<PlayerUI>
     {
         if (SettingsUI.Instance.IsOptionsMenuOpen) return; // If options are active don't do anything
         GameManager.Instance.RequestPause(this);
-        PauseGame();
         pauseMenu.SetActive(true);
         resumeButton.Select(); // Select resume button by default for non-mouse navigation
     }
     public void ClosePauseMenu()
     {
         if (SettingsUI.Instance.IsOptionsMenuOpen) return; // If options are active don't do anything
-        if (backToMainMenuPrompt.activeSelf)
-        {
-            backToMainMenuPrompt.SetActive(false);
-        }
-        UnpauseGame();
+        backToMainMenuPrompt.SetActive(false);
         pauseMenu.SetActive(false);
         GameManager.Instance.ReleasePause(this);
     }
