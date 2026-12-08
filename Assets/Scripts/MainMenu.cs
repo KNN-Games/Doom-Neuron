@@ -15,11 +15,9 @@ public class MainMenu : Singleton<MainMenu>
     [SerializeField] private GameObject saveSlotPanel;
     [SerializeField] private GameObject deleteSavePrompt;
     [SerializeField] private Button yesPromptButton;
-    [SerializeField] private GameObject newGameConfigPanel;
     [SerializeField] private GameObject[] saveSlots;
     [SerializeField] private SplashScreen splashScreen;
     [SerializeField] private Button[] mainMenuButtons;
-    [SerializeField] private Button[] difficultyButtons; // 0 - easy button, 1 - medium button, 2 - hard button
     [Header("Settings")]
     [SerializeField] private float fadeInDuration;
     [SerializeField] private string firstLevel = "TestArena"; // Scene where a new game starts
@@ -64,7 +62,7 @@ public class MainMenu : Singleton<MainMenu>
         if (saveManager.GetSaveCount() == 0)
         {
             saveManager.saveSlot = 0;
-            OpenNewGameConfiguration();
+            ConfirmGame();
         }
         else
         {
@@ -99,7 +97,7 @@ public class MainMenu : Singleton<MainMenu>
         saveManager.saveSlot = slot; // VERY IMPORTANT! This is the only place where saveSlot is set
         if (data == null)
         {
-            OpenNewGameConfiguration();
+            ConfirmGame(); // If no save data exists in the slot, start a new game
             return;
         }
         saveManager.LoadGame(data);
@@ -124,24 +122,11 @@ public class MainMenu : Singleton<MainMenu>
         saveSlots[saveManager.saveSlot].GetComponent<Button>().Select();
     }
     #endregion
-
-    #region NEW GAME CONFIG SCREEN
     public void ConfirmGame() // Start new game
     {
         GameManager.Instance.playTime = 0f;
         _ = GameManager.Instance.LoadScene(firstLevel); // Player is created on the level's PlayerSpawn and the game is saved
     }
-    public void SetNewGameDifficulty(int difficulty)
-    {
-        // This will be changed when graphical assets are added, 
-        // but for now it will just change the button color to red for the selected difficulty.
-        for (int i = 0; i < difficultyButtons.Length; i++)
-        {
-            difficultyButtons[i].image.color = (i + 1 == difficulty) ? Color.red : Color.white;
-        }
-        GameManager.Instance.SetDifficulty(difficulty);
-    }
-    #endregion
 
     public void EndSplashScreen() // Used by SplashScreen.cs
     {
@@ -151,7 +136,7 @@ public class MainMenu : Singleton<MainMenu>
         StartCoroutine(FadeInMainMenu(fadeInDuration));
     }
 
-    private void OpenMainMenu()
+    public void OpenMainMenu()
     {
         mainMenuPanel.SetActive(true);
         saveSlotPanel.SetActive(false);
@@ -181,35 +166,6 @@ public class MainMenu : Singleton<MainMenu>
         }
         // Select "Start" button by default for non-mouse navigation
         mainMenuButtons[0].Select();
-    }
-    public void ReturnToMainMenu() // Used by buttons. Move 1 step backward.
-    {
-        if (newGameConfigPanel.activeSelf)
-        {
-            // If no save files exist, return to main menu instead of slots
-            if (saveManager.GetSaveCount() == 0)
-            {
-                newGameConfigPanel.SetActive(false);
-                OpenMainMenu();
-                return;
-            }
-            // Move back to slots
-            newGameConfigPanel.SetActive(false);
-            OpenSlotSelection();
-        }
-        else // Assume saveSlotPanel is active or going to from options menu - ExitSettings() in OptionsMenu.cs
-        {
-            OpenMainMenu();
-        }
-    }
-    private void OpenNewGameConfiguration() // No button does this directly, only based on context.
-    {
-        mainMenuPanel.SetActive(false);
-        saveSlotPanel.SetActive(false);
-        newGameConfigPanel.SetActive(true);
-        // Select medium difficulty by default
-        difficultyButtons[1].Select();
-        SetNewGameDifficulty(2);
     }
     private void UpdateSaveSlotUI() // Update every slot
     {

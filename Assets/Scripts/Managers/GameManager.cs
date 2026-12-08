@@ -19,7 +19,6 @@ public class GameManager : Singleton<GameManager>
 
     public float playTime; // Total playtime in seconds
     public float lastSaved;
-    public Difficulty Difficulty { get; private set; } // current difficulty level
     // Certain options are stored here because:
     // For example FOV must be applied to player camera, but it does not exist in main menu, so the player needs to get it when he gets created.
     [HideInInspector] public float fov;
@@ -164,20 +163,4 @@ public class GameManager : Singleton<GameManager>
         return group;
     }
     #endregion
-
-    // Sets the difficulty level. Can be called from console or from main menu
-    public void SetDifficulty(int newDifficulty)
-    {
-        SetDifficulty((Difficulty)newDifficulty);
-    }
-    public void SetDifficulty(Difficulty newDifficulty)
-    {
-        Difficulty = newDifficulty;
-    }
-}
-public enum Difficulty
-{
-    Easy = 1,
-    Medium = 2,
-    Hard = 3
 }
