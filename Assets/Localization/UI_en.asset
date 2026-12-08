@@ -94,22 +94,6 @@ MonoBehaviour:
     m_Localized: Select save
     m_Metadata:
       m_Items: []
-  - m_Id: 7004672141615104
-    m_Localized: 'Difficulty:'
-    m_Metadata:
-      m_Items: []
-  - m_Id: 7004911179194368
-    m_Localized: Easy
-    m_Metadata:
-      m_Items: []
-  - m_Id: 7004981547032576
-    m_Localized: Medium
-    m_Metadata:
-      m_Items: []
-  - m_Id: 7005056570548224
-    m_Localized: Hard
-    m_Metadata:
-      m_Items: []
   - m_Id: 7005178343776256
     m_Localized: 'Time played:'
     m_Metadata:
