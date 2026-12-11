@@ -6,7 +6,7 @@ using UnityEngine.AI;
 /// </summary>
 [RequireComponent(typeof(Collider))] // because of DamageZone.cs
 [RequireComponent(typeof(NavMeshAgent))]
-public class Enemy : MonoBehaviour
+public class Enemy : MonoBehaviour, IDamageable
 {
     [Header("Base Enemy Stats")]
     public int Health;
