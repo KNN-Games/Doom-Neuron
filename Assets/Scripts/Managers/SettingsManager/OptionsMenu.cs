@@ -89,6 +89,7 @@ public partial class OptionsMenu : Singleton<OptionsMenu>
     private FloatSetting gamepadSensitivity;
     private IntSetting gamepadInvertY; // 1 = on, 0 = off
 
+
     private void Start()
     {
         // Get the list of available resolutions
@@ -113,7 +114,23 @@ public partial class OptionsMenu : Singleton<OptionsMenu>
         ApplySavedValues();
         PlayerPrefs.Save();
         playerInput = InputManager.Instance.playerInput;
+        InputManager.Instance.OnConfirmPressed += ConfirmOptions;
     }
+
+    // Runs on Confirm. Saves only if the options menu is open and the console is not.
+    public void ConfirmOptions()
+    {
+        if (!IsOptionsMenuOpen) return;
+        if (CheatsManager.Instance.IsConsoleActive) return;
+        SaveChanges();
+    }
+
+    private void OnDestroy()
+    {
+        if (InputManager.Instance != null)
+            InputManager.Instance.OnConfirmPressed -= ConfirmOptions;
+    }
+
     //---GENERAL SETTINGS---
     public void SetLanguage(string languageCode) // Parameter: language code - "pl" or "en"
     {

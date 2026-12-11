@@ -1,4 +1,5 @@
 using UnityEngine;
+using System;
 using UnityEngine.InputSystem;
 
 /// <summary>
@@ -8,6 +9,7 @@ using UnityEngine.InputSystem;
 public class InputManager : Singleton<InputManager>
 {
     public string CurrentDevice { get; private set; }
+    public event Action OnConfirmPressed;
     [HideInInspector] public PlayerInput playerInput;
     private bool IsPlayerPresent => playerController != null;
     private PlayerController playerController;
@@ -20,7 +22,9 @@ public class InputManager : Singleton<InputManager>
     }
     private void Start()
     {
-        SetActiveInputMap("UI"); // because you are most likely in the main menu
+        GameManager.Instance.StateChanged += OnStateChanged;
+        OnStateChanged(GameManager.Instance.State);
+
         // Try to find player
         if (!IsPlayerPresent)
         {
@@ -31,12 +35,24 @@ public class InputManager : Singleton<InputManager>
             }
         }
     }
+    
+    private void OnDestroy()
+    {
+        if (GameManager.Instance != null) GameManager.Instance.StateChanged -= OnStateChanged;
+    }
+
     public void SetPlayer(GameObject player)
     {
         playerController = player.GetComponent<PlayerController>();
         playerUI = player.GetComponent<PlayerUI>();
-        SetActiveInputMap("Gameplay");
     }
+
+    private void OnStateChanged(GameState state)
+    {
+        SetActiveInputMap(state == GameState.Playing ? "Gameplay" : "UI");
+        UpdateCursorState();
+    }
+
     // Use this instead of playerInput.SwitchCurrentActionMap() to prevent Global from being disabled
     public void SetActiveInputMap(string name)
     {
@@ -59,7 +75,7 @@ public class InputManager : Singleton<InputManager>
     }
     public void UpdateCursorState()
     {
-        bool showCursor = (PlayerUI.Instance == null || PlayerUI.Instance.isPaused) && CurrentDevice != "Gamepad";
+        bool showCursor = (GameManager.Instance == null || GameManager.Instance.State != GameState.Playing) && CurrentDevice != "Gamepad";
         Cursor.lockState = showCursor ? CursorLockMode.None : CursorLockMode.Locked;
         Cursor.visible = showCursor;
     }
@@ -115,24 +131,10 @@ public class InputManager : Singleton<InputManager>
     #endregion
 
     #region UI MAP
-    public void OnConfirm(InputAction.CallbackContext context) // TODO(#24) "Optimize InputManager"
+    public void OnConfirm(InputAction.CallbackContext context)
     {
         if (!context.started) return;
-        if (CheatsManager.Instance.IsConsoleActive) // If cheats menu is open: Submit command
-        {
-            CheatsManager.Instance.SubmitCommand();
-            return;
-        }
-        if (OptionsMenu.Instance.IsOptionsMenuOpen) // If options menu is open: Save changes
-        {
-            OptionsMenu.Instance.SaveChanges();
-            return;
-        }
-        if (MainMenu.Instance.isInSplashScreen) // If splash screen is open: skip it
-        {
-            MainMenu.Instance.EndSplashScreen();
-            return;
-        }
+        OnConfirmPressed?.Invoke();
     }
     #endregion
 
