@@ -51,12 +51,6 @@ public class SaveManager : Singleton<SaveManager>
             Debug.LogError("SAVE FAILURE. INVALID SLOT: " + slot);
             return;
         }
-        Difficulty diff = GameManager.Instance.Difficulty;
-        if (diff < Difficulty.Easy || diff > Difficulty.Hard)
-        {
-            Debug.LogError("SAVE FAILURE. INVALID DIFFICULTY: " + diff);
-            return;
-        }
 
         // Create save data object
         SaveData data = new();
@@ -89,12 +83,6 @@ public class SaveManager : Singleton<SaveManager>
         {
             string json = File.ReadAllText(path);
             SaveData data = JsonUtility.FromJson<SaveData>(json); // Because of this we can't use constructors :(
-
-            if (data.difficulty < Difficulty.Easy || data.difficulty > Difficulty.Hard)
-            {
-                Debug.LogError($"LOAD FAILURE. CORRUPTED DIFFICULTY IN SLOT {slot}: {data.difficulty}");
-                return null;
-            }
 
             return data;
         }
@@ -141,7 +129,6 @@ public class SaveManager : Singleton<SaveManager>
         PlayerController.Instance.Teleport(data.playerPosition, data.playerRotation);
         // Set the variables for game manager
         GameManager.Instance.playTime = data.playTime;
-        GameManager.Instance.SetDifficulty(data.difficulty);
         saveSlot = data.saveSlot;
     }
     #endregion

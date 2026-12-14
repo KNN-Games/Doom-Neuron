@@ -100,7 +100,7 @@ public partial class SettingsUI
         GameManager.Instance.ReleasePause(this);
         if (MainMenu.Instance != null) // if in main menu reactivate it.
         {
-            MainMenu.Instance.ReturnToMainMenu();
+            MainMenu.Instance.OpenMainMenu();
         }
         InputManager.Instance.OnConfirmPressed -= SaveChanges;
     }

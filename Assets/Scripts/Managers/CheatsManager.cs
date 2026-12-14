@@ -31,8 +31,6 @@ public class CheatsManager : Singleton<CheatsManager>
             {"settinginfo", PrintSettingInfo},
             {"saveinfo", PrintSaveInfo},
             {"whole", Resurrect},
-            {"difficulty", SetDifficulty},
-            {"diff", SetDifficulty}
         };
     }
 
@@ -183,18 +181,6 @@ public class CheatsManager : Singleton<CheatsManager>
         }
         SaveManager.Instance.PrintCurrentSaveInfo();
         Write("Look in the console to see the values");
-    }
-    private void SetDifficulty(string[] args) // Sets the difficulty. Usage: difficulty <level>
-    {
-        if (args.Length == 0 || !int.TryParse(args[0], out int level) || level < 1 || level > 3)
-        {
-            Write("Usage: difficulty <level>");
-            Write("1 - Easy, 2 - Medium, 3 - Hard");
-            return;
-        }
-
-        GameManager.Instance.SetDifficulty(level);
-        Write($"Difficulty set to {GameManager.Instance.Difficulty}");
     }
     #endregion
 }

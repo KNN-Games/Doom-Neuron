@@ -94,22 +94,6 @@ MonoBehaviour:
     m_Localized: Wybierz zapis
     m_Metadata:
       m_Items: []
-  - m_Id: 7004672141615104
-    m_Localized: "Poziom trudno\u015Bci:"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 7004911179194368
-    m_Localized: "\u0141atwy"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 7004981547032576
-    m_Localized: "\u015Aredni"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 7005056570548224
-    m_Localized: Trudny
-    m_Metadata:
-      m_Items: []
   - m_Id: 7005178343776256
     m_Localized: 'Czas gry:'
     m_Metadata:
@@ -211,8 +195,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 25014242235441152
-    m_Localized: "Nie wykryto urz\u0105dzenia wej\u015Bcia.\nPonownie pod\u0142\u0105cz
-      urz\u0105dzenie, by kontynuowa\u0107 gr\u0119."
+    m_Localized: "Nie wykryto urz\u0105dzenia wej\u015Bcia.\nPonownie pod\u0142\u0105cz urz\u0105dzenie, by kontynuowa\u0107 gr\u0119."
     m_Metadata:
       m_Items: []
   - m_Id: 25023634527805440
@@ -224,8 +207,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 25714057613205504
-    m_Localized: "Kliknij jakikolwiek przycisk, \u017Ceby przypisa\u0107 do niego
-      t\u0105 akcj\u0119. "
+    m_Localized: "Kliknij jakikolwiek przycisk, \u017Ceby przypisa\u0107 do niego t\u0105 akcj\u0119. "
     m_Metadata:
       m_Items: []
   - m_Id: 25747930288021504

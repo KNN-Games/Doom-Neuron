@@ -19,7 +19,6 @@ public class GameManager : Singleton<GameManager>
 
     public float playTime; // Total playtime in seconds
     public float lastSaved;
-    public Difficulty Difficulty { get; private set; } // current difficulty level
     [SerializeField] private float fadeDuration = 0.3f;
     // Everyone who currently wants the game paused (pause menu, console, options...). The game is paused while this is not empty.
     private readonly HashSet<object> pauseSources = new();
@@ -161,20 +160,4 @@ public class GameManager : Singleton<GameManager>
         return group;
     }
     #endregion
-
-    // Sets the difficulty level. Can be called from console or from main menu
-    public void SetDifficulty(int newDifficulty)
-    {
-        SetDifficulty((Difficulty)newDifficulty);
-    }
-    public void SetDifficulty(Difficulty newDifficulty)
-    {
-        Difficulty = newDifficulty;
-    }
-}
-public enum Difficulty
-{
-    Easy = 1,
-    Medium = 2,
-    Hard = 3
 }
