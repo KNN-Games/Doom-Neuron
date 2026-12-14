@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -22,10 +23,17 @@ public class UIScreen : MonoBehaviour
     public bool PausesGame => pausesGame;
     private GameObject lastSelected; // Remembered when another screen covers this one
     private CanvasGroup cg;
+    private UIScreenTransition transition; // Optional, null = show and hide instantly
+    private Coroutine runningTransition;
+    private bool isCovered; // Another screen is open on top of this one
+    private bool isHiding;  // The hide animation is playing
 
     virtual protected void Awake()
     {
         cg = GetComponent<CanvasGroup>();
+        if (cg == null) cg = gameObject.AddComponent<CanvasGroup>();
+        cg.ignoreParentGroups = true;
+        transition = GetComponent<UIScreenTransition>();
     }
 
     private void OnDestroy()
@@ -51,13 +59,20 @@ public class UIScreen : MonoBehaviour
         if (closeOnBack) Close();
     }
 
+    /// <summary>
+    /// Called by UIManager when the screen opens.
+    /// </summary>
     public virtual void Show()
     {
-        gameObject.SetActive(true);
+        isCovered = false;
+        SetVisible(true, false);
     }
-    public virtual void Hide()
+    /// <summary>
+    /// Called by UIManager when the screen closes. Instantly = without the hide animation.
+    /// </summary>
+    public virtual void Hide(bool instantly)
     {
-        gameObject.SetActive(false);
+        SetVisible(false, instantly);
     }
 
     /// <summary>
@@ -66,8 +81,9 @@ public class UIScreen : MonoBehaviour
     /// </summary>
     public void SetCovered(bool covered)
     {
-        cg.interactable = !covered;
-        if (hideWhenCovered) gameObject.SetActive(!covered);
+        isCovered = covered;
+        UpdateCanvasGroup();
+        if (hideWhenCovered) SetVisible(!covered, false);
     }
 
     /// <summary>
@@ -105,5 +121,48 @@ public class UIScreen : MonoBehaviour
             defaultSelection.Select();
         }
         lastSelected = null;
+    }
+
+    private void SetVisible(bool visible, bool instantly)
+    {
+        // Stop the animation that is still playing, e.g. the screen opens again while it's hiding
+        if (runningTransition != null) StopCoroutine(runningTransition);
+        runningTransition = null;
+
+        if (visible)
+        {
+            isHiding = false;
+            gameObject.SetActive(true);
+            UpdateCanvasGroup();
+            if (transition != null) runningTransition = StartCoroutine(transition.PlayShow());
+        }
+        // A coroutine can't run on an inactive object, so a screen that is already hidden is just deactivated
+        else if (instantly || transition == null || !gameObject.activeInHierarchy)
+        {
+            isHiding = false;
+            gameObject.SetActive(false);
+        }
+        else
+        {
+            isHiding = true;
+            UpdateCanvasGroup();
+            runningTransition = StartCoroutine(HideAfterTransition());
+        }
+    }
+
+    private IEnumerator HideAfterTransition()
+    {
+        yield return transition.PlayHide();
+        isHiding = false;
+        runningTransition = null;
+        gameObject.SetActive(false);
+    }
+
+    private void UpdateCanvasGroup()
+    {
+        // The screen can be used only when nothing covers it and it isn't hiding
+        bool usable = !isCovered && !isHiding;
+        cg.interactable = usable;
+        cg.blocksRaycasts = usable;
     }
 }

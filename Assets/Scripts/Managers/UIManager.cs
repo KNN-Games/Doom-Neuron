@@ -32,7 +32,6 @@ public class UIManager : Singleton<UIManager>
         openScreens.Add(screen);
         if (screen.PausesGame) GameManager.Instance.RequestPause(screen);
         screen.Show();
-        screen.SetCovered(false); // It could still be covered if it was closed together with a screen above it
         screen.SetSortingOrder(FirstSortingOrder + openScreens.Count - 1);
         screen.RestoreSelection();
     }
@@ -48,7 +47,9 @@ public class UIManager : Singleton<UIManager>
         {
             UIScreen closed = TopScreen;
             Remove(closed);
-            closed.Hide();
+            // Only the closed screen plays its hide animation. The ones above it disappear instantly: they can be inside it
+            // (the prompt is inside the pause menu) and an animation stopped by deactivating the parent would never finish.
+            closed.Hide(closed != screen);
         }
         if (IsAnyScreenOpen)
         {
