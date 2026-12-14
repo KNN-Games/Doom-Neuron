@@ -111,7 +111,7 @@ public partial class OptionsMenu
         GameManager.Instance.ReleasePause(this);
         if (MainMenu.Instance != null) // if in main menu reactivate it.
         {
-            MainMenu.Instance.ReturnToMainMenu();
+            MainMenu.Instance.OpenMainMenu();
         }
     }
 }

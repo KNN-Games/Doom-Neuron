@@ -11,7 +11,6 @@ public class SlotTextHandler : MonoBehaviour
     [Header("References")]
     [SerializeField] private GameObject noSaveText;
     [SerializeField] private GameObject yesSaveText;
-    [SerializeField] private LocalizeStringEvent difficultyText;
     [SerializeField] private TMP_Text playTimeText;
     [SerializeField] private TMP_Text lastPlayedText;
     private int slot = -1;
@@ -29,25 +28,6 @@ public class SlotTextHandler : MonoBehaviour
         slot = data.saveSlot;
         yesSaveText.SetActive(true);
         noSaveText.SetActive(false);
-
-        // Update the difficulty text based on the loaded save data
-        difficultyText.StringReference.TableReference = "UI";
-        string key = data.difficulty switch
-        {
-            Difficulty.Easy => "EASY DIFFICULTY",
-            Difficulty.Medium => "MEDIUM DIFFICULTY",
-            Difficulty.Hard => "HARD DIFFICULTY",
-            _ => null
-        };
-        if (key != null)
-        {
-            difficultyText.StringReference.TableEntryReference = key;
-            difficultyText.RefreshString();
-        }
-        else
-        {
-            Debug.LogWarning($"Unknown difficulty level {data.difficulty} in save slot.");
-        }
 
         // Update time played text
         playTimeText.text = Format(data.playTime);
