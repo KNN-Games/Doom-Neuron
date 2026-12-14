@@ -14,16 +14,26 @@ public class UIManager : Singleton<UIManager>
     // Open screens in the order they were opened. The last one is on top (visible, has the selection).
     private readonly List<UIScreen> openScreens = new();
 
+    // Sorting order of the first screen's canvas, the next ones get +1, +2... Canvases that aren't screens yet
+    // (e.g. options in GameManager with 100) stay above them.
+    private const int FirstSortingOrder = 10;
+
     public bool IsAnyScreenOpen => openScreens.Count > 0;
     private UIScreen TopScreen => IsAnyScreenOpen ? openScreens[openScreens.Count - 1] : null;
 
     public void Open(UIScreen screen)
     {
         if (openScreens.Contains(screen)) return;
-        if (IsAnyScreenOpen) TopScreen.RememberSelection();
+        if (IsAnyScreenOpen)
+        {
+            TopScreen.RememberSelection();
+            TopScreen.SetCovered(true);
+        }
         openScreens.Add(screen);
         if (screen.PausesGame) GameManager.Instance.RequestPause(screen);
         screen.Show();
+        screen.SetCovered(false); // It could still be covered if it was closed together with a screen above it
+        screen.SetSortingOrder(FirstSortingOrder + openScreens.Count - 1);
         screen.RestoreSelection();
     }
 
@@ -40,7 +50,11 @@ public class UIManager : Singleton<UIManager>
             Remove(closed);
             closed.Hide();
         }
-        if (IsAnyScreenOpen) TopScreen.RestoreSelection();
+        if (IsAnyScreenOpen)
+        {
+            TopScreen.SetCovered(false);
+            TopScreen.RestoreSelection();
+        }
     }
 
     /// <summary>
@@ -56,7 +70,10 @@ public class UIManager : Singleton<UIManager>
     /// </summary>
     public void OnScreenDestroyed(UIScreen screen)
     {
-        if (openScreens.Contains(screen)) Remove(screen);
+        if (!openScreens.Contains(screen)) return;
+        bool wasTop = screen == TopScreen;
+        Remove(screen);
+        if (wasTop && IsAnyScreenOpen) TopScreen.SetCovered(false); // The screen below is on top now
     }
 
     private void Remove(UIScreen screen)
