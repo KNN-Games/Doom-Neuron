@@ -18,6 +18,8 @@ public partial class SettingsUI
         GameManager.Instance.RequestPause(this);
         generalSettingsButton.Select();
         OpenSettingsPanel(generalSettingsPanel);
+        // Always unsubscribe first to guarantee we never subscribe twice)
+        InputManager.Instance.OnConfirmPressed -= SaveChanges;
         InputManager.Instance.OnConfirmPressed += SaveChanges;
     }
     /// <summary>

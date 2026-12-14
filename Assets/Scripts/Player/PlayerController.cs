@@ -40,6 +40,11 @@ public class PlayerController : Singleton<PlayerController>
         DontDestroyOnLoad(gameObject);
         characterController = GetComponent<CharacterController>();
     }
+    private void OnEnable()
+    {
+        SettingsService.Instance.Changed += ApplySettings;
+        ApplySettings(SettingsService.Instance.Current, false);
+    }
     private void Start()
     {
         playerTransform = GetComponent<Transform>();
@@ -86,6 +91,10 @@ public class PlayerController : Singleton<PlayerController>
             interactable = null;
         }
     }
+    private void OnDisable()
+    {
+        SettingsService.Instance.Changed -= ApplySettings;
+    }
     private void OnDestroy()
     {
         if (InputManager.Instance != null)
@@ -127,19 +136,6 @@ public class PlayerController : Singleton<PlayerController>
         return new Vector3(xRotation, transform.eulerAngles.y, 0f);
     }
     #region APPLY SETTINGS
-    private void OnEnable()
-    {
-        SettingsService.Instance.Changed += ApplySettings;
-        ApplySettings(SettingsService.Instance.Current, false);
-    }
-    private void OnDisable()
-    {
-        if (SettingsService.Instance != null)
-        {
-            SettingsService.Instance.Changed -= ApplySettings;
-        }
-    } 
-
     private void ApplySettings(GameSettings s, bool isPreview)
     {
         camera.fieldOfView = s.fov;

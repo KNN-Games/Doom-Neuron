@@ -38,12 +38,12 @@ public partial class SettingsUI : Singleton<SettingsUI>
     [SerializeField] private SettingSlider musicVolumeSlider;
     [SerializeField] private SettingSlider sfxVolumeSlider;
     [Header("Controls UI References")]
-    [SerializeField] private LocalizeStringEvent changeBindingsLocalizedText;
     [SerializeField] private LocalizeStringEvent deviceDetectedLocalizedText;
-    [SerializeField] private GameObject keyboardSection;
+    [SerializeField] private LocalizeStringEvent sensitivityLocalizedText;
     [SerializeField] private GameObject gamepadSection;
     [SerializeField] private SettingSlider sensitivitySlider;
     [SerializeField] private Toggle gamepadInvertYToggle;
+    [SerializeField] private GameObject rebindKeyPrompt;
     // Rebind section
     [SerializeField] private RebindButton jumpButton;
     [SerializeField] private RebindButton interactButton;
@@ -79,28 +79,28 @@ public partial class SettingsUI : Singleton<SettingsUI>
     }
 
     // Connect this to all "reset to default" buttons with right string parameter
-    public void ResetSetting(string settingName)
+    public void ResetSetting(SettingType setting)
     {
         if (!CanEdit) return;
-        // This may look bad, but mister magister Godek (shoutout) made us do stuff like this during labs, so it must be ok I guess.
-        switch (settingName)
+
+        switch (setting)
         {
-            // I added only cases where it makes sense.
-            case nameof(GameSettings.fov): draft.fov = Defaults.fov; break;
-            case nameof(GameSettings.renderScale): draft.renderScale = Defaults.renderScale; break;
-            case nameof(GameSettings.masterVolume): draft.masterVolume = Defaults.masterVolume; break;
-            case nameof(GameSettings.musicVolume): draft.musicVolume = Defaults.musicVolume; break;
-            case nameof(GameSettings.sfxVolume): draft.sfxVolume = Defaults.sfxVolume; break;
-            case "sensitivity": // One slider for both devices
-                if (InputManager.Instance.IsGamepad) draft.gamepadSensitivity = Defaults.gamepadSensitivity;
-                else draft.mouseSensitivity = Defaults.mouseSensitivity;
+            case SettingType.FOV: draft.fov = Defaults.fov; break;
+            case SettingType.RenderScale: draft.renderScale = Defaults.renderScale; break;
+            case SettingType.MasterVolume: draft.masterVolume = Defaults.masterVolume; break;
+            case SettingType.MusicVolume: draft.musicVolume = Defaults.musicVolume; break;
+            case SettingType.SFXVolume: draft.sfxVolume = Defaults.sfxVolume; break;
+            // Sensitivity is a special case: reset the value of the currently active device, not both
+            case SettingType.Sensitivity:
+                if (InputManager.Instance.IsGamepad)
+                    draft.gamepadSensitivity = Defaults.gamepadSensitivity;
+                else
+                    draft.mouseSensitivity = Defaults.mouseSensitivity;
                 break;
-            default:
-                Debug.LogError($"Setting not found: {settingName}");
-                return;
         }
+
         PreviewDraft();
-        Debug.Log("Reset setting: " + settingName);
+        Debug.Log("Reset setting: " + setting);
     }
     // Connect these in the Inspector (onValueChanged of the slider/dropdown/toggle, using the "Dynamic" variant of the method).
 
@@ -215,8 +215,7 @@ public partial class SettingsUI : Singleton<SettingsUI>
             RefreshSlider(sfxVolumeSlider, s => s.sfxVolume, 100f, "0'%'"); // 0-1 -> 0-100%
 
             // Controls
-            bool keyboard = InputManager.Instance.CurrentDeviceType == InputManager.DeviceType.Keyboard;
-            RefreshSlider(sensitivitySlider, s => keyboard ? s.mouseSensitivity : s.gamepadSensitivity, 10f);
+            RefreshSlider(sensitivitySlider, s => InputManager.Instance.IsGamepad ? s.gamepadSensitivity : s.mouseSensitivity, 10f);
             gamepadInvertYToggle.SetIsOnWithoutNotify(draft.gamepadInvertY);
         }
         finally

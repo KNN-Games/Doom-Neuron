@@ -146,14 +146,12 @@ public partial class SettingsUI
         if (rebindOperation != null) return;
         int bindingIndex = FindBinding(entry.Action, device);
         if (bindingIndex < 0) return;
-        // ADD HERE: Some UI element should appear that blocks all other buttons and tells the player to press a key or button.
-        // DO THIS ONCE Dawid CHANGES GAME MANAGER PREFAB, SO IT DOESN"T GET OVERWRITTEN
 
+        rebindKeyPrompt.SetActive(true);
         string cancelKey = device == DeviceType.Keyboard ? "<Keyboard>/escape" : "<Gamepad>/select";
         bool wasEnabled = entry.Action.enabled;
-        rebindOperation = entry.Action.PerformInteractiveRebinding(bindingIndex); // Initialize the rebind operation
-        ChangeBindingsText(true);
         entry.Action.Disable();
+        rebindOperation = entry.Action.PerformInteractiveRebinding(bindingIndex); // Initialize the rebind operation
 
         // Perform an interactive rebind. Look at the Unity documentation.
         rebindOperation
@@ -173,6 +171,7 @@ public partial class SettingsUI
             .OnCancel(operation =>
             {
                 FinishRebind(operation, entry, wasEnabled);
+                rebindKeyPrompt.SetActive(false);
                 Debug.Log("Rebinding cancelled.");
             })
             .Start();
@@ -181,8 +180,8 @@ public partial class SettingsUI
     {
         operation.Dispose();
         if (wasEnabled) entry.Action.Enable();
-        ChangeBindingsText(false);
         rebindOperation = null;
+        rebindKeyPrompt.SetActive(false);
     }
     /// <summary>
     /// Set one key back to the default (used by the reset button next to the rebind button)
@@ -198,18 +197,11 @@ public partial class SettingsUI
         PreviewDraft();
         UpdateKeyRebindButtons();
     }
-    private void ChangeBindingsText(bool rebindStatus)
-    {
-        string newText = rebindStatus ? "REBIND" : "CHANGE BINDINGS";
-        changeBindingsLocalizedText.StringReference.TableEntryReference = newText;
-        changeBindingsLocalizedText.RefreshString();
-    }
     public void UpdateKeyRebindButtons()
     {
         DeviceType activeDevice = InputManager.Instance.CurrentDeviceType;
         bool isGamepad = InputManager.Instance.IsGamepad;
-        // Handle Rebind section
-        deviceDetectedLocalizedText.StringReference.TableEntryReference = isGamepad ? "GAMEPAD DETECTED" : "KEYBOARD AND MOUSE DETECTED";
+
         foreach (var rebind in rebinds)
         {
             int bindingIndex = FindBinding(rebind.Action, activeDevice);
@@ -222,10 +214,13 @@ public partial class SettingsUI
                 () => ResetBinding(rebind, activeDevice));
             rebind.Button.UpdateButton(GetBindingDisplayName(binding.effectivePath), IsRebound(binding));
         }
+        // Localize strings based on device
+        deviceDetectedLocalizedText.StringReference.TableEntryReference = isGamepad ? "GAMEPAD DETECTED" : "KEYBOARD AND MOUSE DETECTED";
+        sensitivityLocalizedText.StringReference.TableEntryReference = isGamepad ? "GAMEPAD SENSITIVITY SETTING" : "MOUSE SENSITIVITY SETTING";
         deviceDetectedLocalizedText.RefreshString();
+        sensitivityLocalizedText.RefreshString();
         // Decide which section (keyboard or gamepad) to show
         gamepadSection.SetActive(isGamepad);
-        keyboardSection.SetActive(!isGamepad);
     }
     // Refresh the buttons when the player switches between keyboard and gamepad (or between two gamepad brands) with the controls panel open
     private void OnDeviceChanged()
@@ -234,4 +229,5 @@ public partial class SettingsUI
         UpdateKeyRebindButtons();
         RefreshUI();
     }
+
 }

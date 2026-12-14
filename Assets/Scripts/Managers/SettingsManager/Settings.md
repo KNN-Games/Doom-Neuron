@@ -1,12 +1,14 @@
 ## How to add a new setting
 
 1. GameSettings: Add a field with it's default value. Modify Validate() to Clamp its value from minimum to maximum.
-2. SettingsUI: 
+2. GameManager prefab: modify settings screen so that the player can change the setting with a slider, button etc.
+3. Add it to SettingType if needed (does it need to be able to be reset individually?)
+4. SettingsUI: 
    - Add a `[SerializeField] private` reference to the UI
    - Add a public Set method. Connect that method to the UI object in inspector. 
    - Modify `RefreshUI()` to also reflect the new setting.
-   - Modify `ResetSetting(string settingName)` to have a case for the new setting.
-3. Add a method that is a listener to where that setting should be applied (SettingsApplier for generic)
+   - Modify `ResetSetting(SettingType settingName)` to have a case for the new setting (if needed).
+5. Add a method that is a listener to where that setting should be applied (SettingsApplier for generic)
 
 ## How settings work:
 

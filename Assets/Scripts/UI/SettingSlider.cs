@@ -8,7 +8,7 @@ using UnityEngine.UI;
 [RequireComponent(typeof(Slider))]
 public class SettingSlider : MonoBehaviour
 {
-    [SerializeField] private string settingName;
+    [SerializeField] private SettingType settingName;
     [SerializeField] private Slider slider;
     [SerializeField] private TextMeshProUGUI text;
     [SerializeField] private GameObject resetButton;
