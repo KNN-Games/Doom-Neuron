@@ -24,6 +24,7 @@ public class UIScreen : MonoBehaviour
     private GameObject lastSelected; // Remembered when another screen covers this one
     private CanvasGroup cg;
     private UIScreenTransition transition; // Optional, null = show and hide instantly
+    private UIScreenTransitionEvents transitionEvents; // Optional, events set in the inspector
     private Coroutine runningTransition;
     private bool isCovered; // Another screen is open on top of this one
     private bool isHiding;  // The hide animation is playing
@@ -34,6 +35,7 @@ public class UIScreen : MonoBehaviour
         if (cg == null) cg = gameObject.AddComponent<CanvasGroup>();
         cg.ignoreParentGroups = true;
         transition = GetComponent<UIScreenTransition>();
+        transitionEvents = GetComponent<UIScreenTransitionEvents>();
     }
 
     private void OnDestroy()
@@ -134,13 +136,23 @@ public class UIScreen : MonoBehaviour
             isHiding = false;
             gameObject.SetActive(true);
             UpdateCanvasGroup();
-            if (transition != null) runningTransition = StartCoroutine(transition.PlayShow());
+            if (transitionEvents != null) transitionEvents.ShowStart();
+            if (transition != null) runningTransition = StartCoroutine(ShowWithTransition());
+            else if (transitionEvents != null) transitionEvents.ShowEnd();
+            return;
         }
+
+        // No events for a screen that is already hidden, and no second start when it's already hiding
+        bool wasActive = gameObject.activeSelf;
+        if (transitionEvents != null && wasActive && !isHiding) transitionEvents.HideStart();
+
         // A coroutine can't run on an inactive object, so a screen that is already hidden is just deactivated
-        else if (instantly || transition == null || !gameObject.activeInHierarchy)
+        if (instantly || transition == null || !gameObject.activeInHierarchy)
         {
             isHiding = false;
             gameObject.SetActive(false);
+            if (transitionEvents != null && wasActive) transitionEvents.HideEnd();
+            OnHidden();
         }
         else
         {
@@ -150,12 +162,28 @@ public class UIScreen : MonoBehaviour
         }
     }
 
+    private IEnumerator ShowWithTransition()
+    {
+        yield return transition.PlayShow();
+        runningTransition = null;
+        if (transitionEvents != null) transitionEvents.ShowEnd();
+    }
+
     private IEnumerator HideAfterTransition()
     {
         yield return transition.PlayHide();
         isHiding = false;
         runningTransition = null;
         gameObject.SetActive(false);
+        if (transitionEvents != null) transitionEvents.HideEnd();
+        OnHidden();
+    }
+
+    /// <summary>
+    /// Called when the screen is fully hidden (after the hide animation).
+    /// </summary>
+    protected virtual void OnHidden()
+    {
     }
 
     private void UpdateCanvasGroup()

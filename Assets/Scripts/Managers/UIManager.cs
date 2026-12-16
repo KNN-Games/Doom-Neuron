@@ -43,19 +43,22 @@ public class UIManager : Singleton<UIManager>
     {
         int index = openScreens.IndexOf(screen);
         if (index < 0) return;
-        while (openScreens.Count > index)
+        // Only the closed screen plays its hide animation. The ones above it disappear instantly: they can be inside it
+        // (the prompt is inside the pause menu) and an animation stopped by deactivating the parent would never finish.
+        while (openScreens.Count > index + 1)
         {
-            UIScreen closed = TopScreen;
-            Remove(closed);
-            // Only the closed screen plays its hide animation. The ones above it disappear instantly: they can be inside it
-            // (the prompt is inside the pause menu) and an animation stopped by deactivating the parent would never finish.
-            closed.Hide(closed != screen);
+            UIScreen above = TopScreen;
+            Remove(above);
+            above.Hide(true);
         }
+        Remove(screen);
         if (IsAnyScreenOpen)
         {
             TopScreen.SetCovered(false);
             TopScreen.RestoreSelection();
         }
+        // At the end, because the hide events can open another screen (it lands on top of the one below)
+        screen.Hide(false);
     }
 
     /// <summary>
