@@ -28,4 +28,9 @@ public class Interactable : MonoBehaviour
     {
         _ = GameManager.Instance.LoadScene(levelName);
     }
+    public void GainAccessory(string accessoryName)
+    {
+        Accessory a = AccessoryRegistry.Create(accessoryName);
+        if (a != null) AccessoryManager.Instance.PutAccessoryInInventory(a);
+    }
 }
