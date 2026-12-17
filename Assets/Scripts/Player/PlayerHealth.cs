@@ -88,7 +88,7 @@ public class PlayerHealth : Singleton<PlayerHealth>
     // Damage reduction
     public void ChangeDamageReduction(float value)
     {
-        damageReduction = Math.Clamp(damageReduction + value, 0, 1);
+        damageReduction = Mathf.Min(damageReduction + value, 1f);
         if (damageReduction >= 1f)
         {
             Debug.LogWarning("damage reduction made the player invincible. Is this intended?");
