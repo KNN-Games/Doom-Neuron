@@ -8,13 +8,13 @@ using UnityEngine.UI;
 [RequireComponent(typeof(Slider))]
 public class SettingSlider : MonoBehaviour
 {
-    [SerializeField] private string settingName;
+    [SerializeField] private SettingType settingName;
     [SerializeField] private Slider slider;
     [SerializeField] private TextMeshProUGUI text;
     [SerializeField] private GameObject resetButton;
     public void ResetSetting()
     {
-        OptionsMenu.Instance.ResetSetting(settingName);
+        SettingsUI.Instance.ResetSetting(settingName);
     }
     public void UpdateSlider(float valueFloat, string valueString, bool valueNotDefault)
     {
