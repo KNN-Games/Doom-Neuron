@@ -42,7 +42,7 @@ public class SlotTextHandler : MonoBehaviour
         {
             Debug.LogError("wrong slot: " + slot);
         }
-        MainMenu.Instance.OpenDeleteSavePrompt(slot);
+        GetComponentInParent<SaveSlotsScreen>().OpenDeleteSavePrompt(slot);
     }
     private static string Format(float seconds)
     {

@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: afedbfe12cb842959e85567637093270, type: 3}
+  m_Name: UISettings
+  m_EditorClassIdentifier: Assembly-CSharp::UISettings
+  referenceResolution: {x: 1920, y: 1080}
+  matchWidthOrHeight: 0.5
+  sceneFadeDuration: 0.3
+  menuFadeInDuration: 1
+  chosenOptionColor: {r: 1, g: 0, b: 0, a: 1}
+  splashPrefab: {fileID: 8950253236379028394, guid: 9d4bbc74f51ba5b44a43c682a7c85255, type: 3}
+  mainMenuPrefab: {fileID: 192864528405227254, guid: f0fd1dcaec8c8234cbcbaef6e68ce0c2, type: 3}
+  creditsPrefab: {fileID: 6270222619124905922, guid: 3743d2133560b804c979acda87a69f33, type: 3}
+  pauseMenuPrefab: {fileID: 0}
+  optionsMenuPrefab: {fileID: 0}
+  consolePrefab: {fileID: 0}
+  saveSlotsPrefab: {fileID: 3426608622480020777, guid: 4f2e2370caba1e94a8daf5ea5024bfa9, type: 3}
+  promptPrefab: {fileID: 3125557068506103938, guid: 5ac2b4fdc0245314c9dbb36e155d1060, type: 3}

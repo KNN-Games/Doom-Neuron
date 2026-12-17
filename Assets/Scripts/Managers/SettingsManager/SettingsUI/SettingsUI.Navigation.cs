@@ -100,10 +100,6 @@ public partial class SettingsUI
         saveChangesPrompt.SetActive(false);
         optionsMenuCanvas.SetActive(false);
         GameManager.Instance.ReleasePause(this);
-        if (MainMenu.Instance != null) // if in main menu reactivate it.
-        {
-            MainMenu.Instance.OpenMainMenu();
-        }
         InputManager.Instance.OnConfirmPressed -= SaveChanges;
     }
     public void SaveChanges() // Used when the player confirms changes in the prompt OR hits the save button / Confirm key in the options menu

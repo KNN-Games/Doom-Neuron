@@ -21,6 +21,28 @@ public class UIManager : Singleton<UIManager>
     public bool IsAnyScreenOpen => openScreens.Count > 0;
     private UIScreen TopScreen => IsAnyScreenOpen ? openScreens[openScreens.Count - 1] : null;
 
+    /// <summary>
+    /// Creates the screen from its prefab in UISettings and opens it. It's destroyed when it closes.
+    /// Returns the created screen, or null if there is no prefab for it.
+    /// </summary>
+    public UIScreen Open(ScreenId id)
+    {
+        UIScreen prefab = settings.GetScreenPrefab(id);
+        if (prefab == null)
+        {
+            Debug.LogError($"No prefab for the {id} screen in UISettings", settings);
+            return null;
+        }
+        UIScreen screen = Instantiate(prefab);
+        screen.name = prefab.name; // Without "(Clone)"
+        screen.DestroyWhenClosed = true;
+        Open(screen);
+        return screen;
+    }
+
+    /// <summary>
+    /// Opens a screen that already exists, e.g. a prompt inside another screen.
+    /// </summary>
     public void Open(UIScreen screen)
     {
         if (openScreens.Contains(screen)) return;
@@ -67,6 +89,18 @@ public class UIManager : Singleton<UIManager>
     public void Back()
     {
         if (IsAnyScreenOpen) TopScreen.Back();
+    }
+
+    /// <summary>
+    /// Covers or uncovers the screen on top by hand.
+    /// TODO(#42): remove when OptionsMenu is a UIScreen, until then it isn't in the stack and has to do it itself.
+    /// </summary>
+    public void SetTopCovered(bool covered)
+    {
+        if (!IsAnyScreenOpen) return;
+        if (covered) TopScreen.RememberSelection();
+        TopScreen.SetCovered(covered);
+        if (!covered) TopScreen.RestoreSelection();
     }
 
     /// <summary>

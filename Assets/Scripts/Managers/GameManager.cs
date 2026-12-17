@@ -20,6 +20,8 @@ public class GameManager : Singleton<GameManager>
     public float playTime; // Total playtime in seconds
     public float lastSaved;
     [SerializeField] private float fadeDuration = 0.3f;
+    [SerializeField] private string firstLevel = "TestArena"; // Scene where a new game starts
+
     // Everyone who currently wants the game paused (pause menu, console, options...). The game is paused while this is not empty.
     private readonly HashSet<object> pauseSources = new();
     private CanvasGroup fader;
@@ -83,6 +85,16 @@ public class GameManager : Singleton<GameManager>
     #endregion
 
     #region SCENE LOADING
+    /// <summary>
+    /// Starts a new game that will be saved in the given slot.
+    /// </summary>
+    public void StartNewGame(int slot)
+    {
+        SaveManager.Instance.saveSlot = slot;
+        playTime = 0f;
+        _ = LoadScene(firstLevel); // Player is created on the level's PlayerSpawn and the game is saved
+    }
+
     /// <summary>
     /// Loads a scene with a fade. The only place that should call SceneManager. Calls made while already loading are ignored.
     /// Order for levels: fade out -> load scene -> restore save (or put the player on PlayerSpawn) -> save -> fade in.
