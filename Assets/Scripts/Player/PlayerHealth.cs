@@ -1,4 +1,3 @@
-using System;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -11,21 +10,27 @@ using UnityEngine.UI;
 /// </remarks>
 public class PlayerHealth : Singleton<PlayerHealth>
 {
+    public bool isInvulnerable = false;
     [Header("References")]
     [SerializeField] private Image bloodBar;
     [SerializeField] private Image blackBileBar;
-    [Header("Stats")]
-    public int maxBlood;
-    public bool isInvulnerable = false;
-    // Health related values
+    [Header("Base stats")]
+    [field: SerializeField] public PlayerStat MaxBloodStat { get; private set; } = new(100f);
+    public PlayerStat DamageReductionStat { get; } = new(); // 0 means 0%, 1 means 100% (invincibility), below 0 = extra damage.
+    private int MaxBlood => MaxBloodStat.IntValue;
+    private float DamageReduction => Mathf.Min(DamageReductionStat.Value, 1f);
     public int CurrentBlood { get; private set; } // this is player health/mana (that's the same thing in this game really)
     public int CurrentBlackBile { get; private set; } // alternative names: black damage, hard damage
     public bool IsDead => GameManager.Instance.State == GameState.Dead;
-    private float damageReduction = 0; //0 means 0%, 1 means 100% (invincibility).
 
+    protected override void Awake()
+    {
+        base.Awake();
+        MaxBloodStat.Changed += OnMaxBloodChanged;
+    }
     private void Start()
     {
-        CurrentBlood = maxBlood;
+        CurrentBlood = MaxBlood;
         CurrentBlackBile = 0;
         UpdateHealthBar();
     }
@@ -33,7 +38,7 @@ public class PlayerHealth : Singleton<PlayerHealth>
     public void TakeDamage(int damage)
     {
         if (isInvulnerable || IsDead || damage <= 0) return;
-        CurrentBlood -= Mathf.RoundToInt(damage * (1 - damageReduction));
+        CurrentBlood -= Mathf.RoundToInt(damage * (1 - DamageReduction));
         CurrentBlood = Mathf.Max(0, CurrentBlood); // Never go negative
         UpdateHealthBar();
         if (CurrentBlood <= 0) Die();
@@ -42,7 +47,20 @@ public class PlayerHealth : Singleton<PlayerHealth>
     {
         if (amount <= 0) return;
         // Maybe we could make it so that RegenerateHealth() while dead causes Resurrect()? But that would require for death to not cause pause.
-        CurrentBlood += Math.Clamp(amount, 0, maxBlood - CurrentBlackBile - CurrentBlood);
+        CurrentBlood += Mathf.Clamp(amount, 0, Mathf.Max(0, MaxBlood - CurrentBlackBile - CurrentBlood));
+        UpdateHealthBar();
+    }
+    // Runs whenever an accessory (or anything else) changes max blood
+    private void OnMaxBloodChanged()
+    {
+        if (MaxBlood <= 0) Die();
+        if (!IsDead)
+        {
+            // When max blood goes DOWN, current blood and bile must fit into the new max.
+            // When it goes UP, current blood stays as it is: the new space is empty until the player heals.
+            CurrentBlackBile = Mathf.Clamp(CurrentBlackBile, 0, MaxBlood - 1); // Leave room for 1 blood
+            CurrentBlood = Mathf.Clamp(CurrentBlood, 1, MaxBlood - CurrentBlackBile);
+        }
         UpdateHealthBar();
     }
     #endregion
@@ -52,8 +70,8 @@ public class PlayerHealth : Singleton<PlayerHealth>
     public void TakeHardDamage(int damage)
     {
         if (isInvulnerable || IsDead || damage <= 0) return;
-        CurrentBlackBile = Math.Clamp(CurrentBlackBile + damage, 0, maxBlood); // Keep bile in valid range
-        CurrentBlood = Math.Clamp(CurrentBlood, 0, maxBlood - CurrentBlackBile);
+        CurrentBlackBile = Mathf.Clamp(CurrentBlackBile + damage, 0, MaxBlood); // Keep bile in valid range
+        CurrentBlood = Mathf.Clamp(CurrentBlood, 0, MaxBlood - CurrentBlackBile);
         UpdateHealthBar();
         if (CurrentBlood <= 0) Die();
     }
@@ -61,16 +79,17 @@ public class PlayerHealth : Singleton<PlayerHealth>
     {
         if (amount <= 0) return;
         CurrentBlackBile -= amount;
-        CurrentBlackBile = Math.Clamp(CurrentBlackBile, 0, maxBlood);
+        CurrentBlackBile = Mathf.Clamp(CurrentBlackBile, 0, MaxBlood);
         UpdateHealthBar();
     }
     #endregion
-    
+
     // Health bar
     private void UpdateHealthBar()
     {
-        bloodBar.fillAmount = CurrentBlood / (float)maxBlood;
-        blackBileBar.fillAmount = CurrentBlackBile / (float)maxBlood;
+        if (MaxBlood <= 0) return;
+        bloodBar.fillAmount = CurrentBlood / (float)MaxBlood;
+        blackBileBar.fillAmount = CurrentBlackBile / (float)MaxBlood;
     }
     // Death
     public void Die()
@@ -81,17 +100,18 @@ public class PlayerHealth : Singleton<PlayerHealth>
     }
     public void Resurrect() // Resurrect and/ top of player health
     {
-        GameManager.Instance.PlayerRevived(); // Resurrection if player is not dead just makes you max out health
-        CurrentBlackBile = 0;
-        CurrentBlood = maxBlood;
-    }
-    // Damage reduction
-    public void ChangeDamageReduction(float value)
-    {
-        damageReduction = Math.Clamp(damageReduction + value, 0, 1);
-        if (damageReduction >= 1f)
+        if(MaxBlood <= 0)
         {
-            Debug.LogWarning("damage reduction made the player invincible. Is this intended?");
+            Debug.LogWarning("MaxBlood below 0, impossible to revive");
+            return;
         }
+        GameManager.Instance.PlayerRevived();
+        CurrentBlackBile = 0;
+        CurrentBlood = MaxBlood;
+        UpdateHealthBar();
+    }
+    public void PrintPlayerStats()
+    {
+        Debug.Log("Max blood: " + MaxBlood + "; Damage reduction: " + DamageReduction);
     }
 }
