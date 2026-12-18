@@ -2,47 +2,36 @@ using System.Collections;
 using UnityEngine;
 
 /// <summary>
-/// Handles intro fading in and out when opening main menu.
+/// Logos shown when the game starts. Closes itself after a while, or earlier on confirm / back.
+/// It doesn't know what comes next, MainMenuStartup decides that.
 /// </summary>
-/// <remarks>
-/// Ending splash screen is handled by MainMenu.cs
-/// </remarks>
-[RequireComponent(typeof(CanvasGroup))]
-public class SplashScreen : MonoBehaviour
+public class SplashScreen : UIScreen
 {
-    [SerializeField] private float fadeInDuration = 1f;
-    [SerializeField] private float visibleDuration = 2f;
-    [SerializeField] private float fadeOutDuration = 1f;
-    private CanvasGroup canvasGroup;
-    private MainMenu menu;
+    [Tooltip("Seconds from opening (fade in included) until the splash closes by itself.")]
+    [SerializeField] private float closeAfter = 3f;
 
-    private void Awake()
+    public override void Show()
     {
-        canvasGroup = GetComponent<CanvasGroup>();
-        canvasGroup.alpha = 0f;
+        base.Show();
+        InputManager.Instance.OnConfirmPressed -= OnConfirm; // Not twice if it was already subscribed
+        InputManager.Instance.OnConfirmPressed += OnConfirm; // Confirm skips the splash
+        StartCoroutine(CloseAfterDelay());
     }
-    private void Start()
+
+    private void OnDisable()
     {
-        menu = MainMenu.Instance;
-        StartCoroutine(PlaySplash());
+        if (InputManager.Instance != null) InputManager.Instance.OnConfirmPressed -= OnConfirm;
     }
-    private IEnumerator PlaySplash()
+
+    private void OnConfirm()
     {
-        menu.isInSplashScreen = true;
-        yield return Fade(0f, 1f, fadeInDuration);
-        yield return new WaitForSeconds(visibleDuration);
-        yield return Fade(1f, 0f, fadeOutDuration);
-        menu.EndSplashScreen();
+        if (CheatsManager.Instance.IsConsoleActive) return;
+        Close();
     }
-    private IEnumerator Fade(float from, float to, float duration)
+
+    private IEnumerator CloseAfterDelay()
     {
-        float time = 0f;
-        while (time < duration)
-        {
-            time += Time.deltaTime;
-            canvasGroup.alpha = Mathf.Lerp(from, to, time / duration);
-            yield return null;
-        }
-        canvasGroup.alpha = to;
+        yield return new WaitForSecondsRealtime(closeAfter);
+        Close();
     }
 }
