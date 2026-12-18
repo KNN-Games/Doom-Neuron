@@ -26,7 +26,7 @@ public class SineNeckAcc : Accessory
 
     public override void OnUnequip()
     {
-        SetValue(0f); // Take back exactly what was added
+        PlayerHealth.Instance.DamageReductionStat.Remove(this);
     }
 
     public override void Tick(float deltaTime)
@@ -39,7 +39,7 @@ public class SineNeckAcc : Accessory
     // ChangeDamageReduction is additive, so only the difference from the last value is sent
     private void SetValue(float newValue)
     {
-        PlayerHealth.Instance.ChangeDamageReduction(newValue - appliedValue);
+        PlayerHealth.Instance.DamageReductionStat.SetFlat(this, newValue - appliedValue);
         appliedValue = newValue;
     }
 }

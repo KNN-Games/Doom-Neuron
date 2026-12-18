@@ -2066,16 +2066,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerController
   playerTransform: {fileID: 0}
-  moveSpeed: 8
-  jumpHeight: 1.5
+  baseMoveSpeed: 8
+  baseJumpHeight: 1.5
   gravity: -9.81
   camera: {fileID: 5377277913762934018}
   interactionText: {fileID: 3040118820166553100}
   moveInput: {x: 0, y: 0}
   lookInput: {x: 0, y: 0}
-  mouseSensitivity: 1
-  gamepadSensitivity: 1
-  invertGamepadY: 0
 --- !u!114 &9189211102369497498
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2088,10 +2085,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 88db2f3d221848c49967d16363999b78, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerHealth
+  isInvulnerable: 0
   bloodBar: {fileID: 8007922610412326563}
   blackBileBar: {fileID: 5233096981506933058}
-  maxBlood: 100
-  isInvulnerable: 0
+  <MaxBloodStat>k__BackingField:
+    baseValue: 100
 --- !u!114 &803348909978326434
 MonoBehaviour:
   m_ObjectHideFlags: 0
