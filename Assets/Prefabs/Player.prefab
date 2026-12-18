@@ -2026,6 +2026,7 @@ Transform:
   - {fileID: 8682774180121958601}
   - {fileID: 2134034810753528747}
   - {fileID: 7961840489174074994}
+  - {fileID: 4121499968611414525}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!143 &5211826028855853133
@@ -2066,8 +2067,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerController
   playerTransform: {fileID: 0}
-  baseMoveSpeed: 8
-  baseJumpHeight: 1.5
+  <MoveSpeedStat>k__BackingField:
+    baseValue: 8
+  <JumpHeightStat>k__BackingField:
+    baseValue: 1.5
   gravity: -9.81
   camera: {fileID: 5377277913762934018}
   interactionText: {fileID: 3040118820166553100}
@@ -3386,6 +3389,54 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!1 &7459020213024503595
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4121499968611414525}
+  - component: {fileID: 863068641176988828}
+  m_Layer: 0
+  m_Name: Accessories
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4121499968611414525
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7459020213024503595}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8935599071085015272}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &863068641176988828
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7459020213024503595}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5b174efc9d750d4b88d13376ecf679b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AccessoryManager
+  allAccessories:
+  - {fileID: 8700629543500385172, guid: b7a3611d12a3ebd4b8e75a18640ad9bf, type: 3}
+  - {fileID: 8528768347054237245, guid: f122838c446d7b844b57a43940ea3ec8, type: 3}
+  - {fileID: 5482248761243061314, guid: 1ab18711c1aa87f4cadd4250e149ec1e, type: 3}
 --- !u!1 &7584224954369290699
 GameObject:
   m_ObjectHideFlags: 0

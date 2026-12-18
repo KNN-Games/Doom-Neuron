@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -16,6 +17,9 @@ public class SaveData
     public string sceneName; // Current scene
     public Vector3 playerPosition;
     public Vector3 playerRotation;
+    // Accessories
+    public List<string> equippedAccessories;
+    public List<string> inventoryAccessories;
 
     public void CollectData()
     {
@@ -25,6 +29,9 @@ public class SaveData
         sceneName = SceneManager.GetActiveScene().name;
         playerPosition = PlayerController.Instance.transform.position;
         playerRotation = PlayerController.Instance.GetRotation();
+
+        equippedAccessories = AccessoryManager.Instance.GetEquippedNames();
+        inventoryAccessories = AccessoryManager.Instance.GetInventoryNames();
     }
     public void PrintSaveInfo()
     {
