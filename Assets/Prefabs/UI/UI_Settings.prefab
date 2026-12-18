@@ -6240,7 +6240,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5825696799188054892, guid: 4238a771d7715ab49ba79a207a16d84b, type: 3}
       propertyPath: settingName
-      value: renderScale
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7919324520257525244, guid: 4238a771d7715ab49ba79a207a16d84b, type: 3}
       propertyPath: m_text
@@ -6496,7 +6496,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4398229738061511205, guid: 943a0e78f4567fa459a641d94cf08995, type: 3}
       propertyPath: settingName
-      value: renderScale
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5211484825593767551, guid: 943a0e78f4567fa459a641d94cf08995, type: 3}
       propertyPath: m_ChildForceExpandWidth
@@ -6875,7 +6875,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5825696799188054892, guid: 4238a771d7715ab49ba79a207a16d84b, type: 3}
       propertyPath: settingName
-      value: gamepadSensitivity
+      value: 6
       objectReference: {fileID: 0}
     - target: {fileID: 5825696799188054892, guid: 4238a771d7715ab49ba79a207a16d84b, type: 3}
       propertyPath: displayMultiplier
@@ -7131,7 +7131,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4398229738061511205, guid: 943a0e78f4567fa459a641d94cf08995, type: 3}
       propertyPath: settingName
-      value: gamepadSensitivity
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 4398229738061511205, guid: 943a0e78f4567fa459a641d94cf08995, type: 3}
+      propertyPath: displayMultiplier
+      value: 0.1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7947018778336152033, guid: 943a0e78f4567fa459a641d94cf08995, type: 3}
+      propertyPath: m_MaxValue
+      value: 30
+      objectReference: {fileID: 0}
+    - target: {fileID: 7947018778336152033, guid: 943a0e78f4567fa459a641d94cf08995, type: 3}
+      propertyPath: m_MinValue
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5211484825593767551, guid: 943a0e78f4567fa459a641d94cf08995, type: 3}
       propertyPath: m_ChildForceExpandWidth
@@ -7844,7 +7856,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5825696799188054892, guid: 4238a771d7715ab49ba79a207a16d84b, type: 3}
       propertyPath: settingName
-      value: fov
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7919324520257525244, guid: 4238a771d7715ab49ba79a207a16d84b, type: 3}
       propertyPath: m_text
@@ -8100,7 +8112,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4398229738061511205, guid: 943a0e78f4567fa459a641d94cf08995, type: 3}
       propertyPath: settingName
-      value: fov
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5211484825593767551, guid: 943a0e78f4567fa459a641d94cf08995, type: 3}
       propertyPath: m_ChildForceExpandWidth
@@ -8204,7 +8216,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7947018778336152033, guid: 943a0e78f4567fa459a641d94cf08995, type: 3}
       propertyPath: m_MaxValue
-      value: 150
+      value: 120
       objectReference: {fileID: 0}
     - target: {fileID: 7947018778336152033, guid: 943a0e78f4567fa459a641d94cf08995, type: 3}
       propertyPath: m_MinValue
@@ -8766,7 +8778,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5825696799188054892, guid: 4238a771d7715ab49ba79a207a16d84b, type: 3}
       propertyPath: settingName
-      value: sfxVolume
+      value: 4
       objectReference: {fileID: 0}
     - target: {fileID: 7383746326384199092, guid: 4238a771d7715ab49ba79a207a16d84b, type: 3}
       propertyPath: m_AnchorMax.x
@@ -9026,7 +9038,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4398229738061511205, guid: 943a0e78f4567fa459a641d94cf08995, type: 3}
       propertyPath: settingName
-      value: sfxVolume
+      value: 4
       objectReference: {fileID: 0}
     - target: {fileID: 5211484825593767551, guid: 943a0e78f4567fa459a641d94cf08995, type: 3}
       propertyPath: m_ChildForceExpandWidth
@@ -9634,7 +9646,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5825696799188054892, guid: 4238a771d7715ab49ba79a207a16d84b, type: 3}
       propertyPath: settingName
-      value: musicVolume
+      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 7383746326384199092, guid: 4238a771d7715ab49ba79a207a16d84b, type: 3}
       propertyPath: m_AnchorMax.x
@@ -9898,7 +9910,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4398229738061511205, guid: 943a0e78f4567fa459a641d94cf08995, type: 3}
       propertyPath: settingName
-      value: musicVolume
+      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 5211484825593767551, guid: 943a0e78f4567fa459a641d94cf08995, type: 3}
       propertyPath: m_ChildForceExpandWidth
@@ -12183,7 +12195,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4398229738061511205, guid: 943a0e78f4567fa459a641d94cf08995, type: 3}
       propertyPath: settingName
-      value: masterVolume
+      value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 5211484825593767551, guid: 943a0e78f4567fa459a641d94cf08995, type: 3}
       propertyPath: m_ChildForceExpandWidth
@@ -12554,7 +12566,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4398229738061511205, guid: 943a0e78f4567fa459a641d94cf08995, type: 3}
       propertyPath: settingName
-      value: mouseSensitivity
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 4398229738061511205, guid: 943a0e78f4567fa459a641d94cf08995, type: 3}
+      propertyPath: displayMultiplier
+      value: 0.1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7947018778336152033, guid: 943a0e78f4567fa459a641d94cf08995, type: 3}
+      propertyPath: m_MaxValue
+      value: 30
+      objectReference: {fileID: 0}
+    - target: {fileID: 7947018778336152033, guid: 943a0e78f4567fa459a641d94cf08995, type: 3}
+      propertyPath: m_MinValue
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5211484825593767551, guid: 943a0e78f4567fa459a641d94cf08995, type: 3}
       propertyPath: m_ChildForceExpandWidth

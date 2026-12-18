@@ -29,10 +29,12 @@ public class UISettings : ScriptableObject
     [SerializeField] private SplashScreen splashPrefab;
     [SerializeField] private UIScreen mainMenuPrefab;
     [SerializeField] private UIScreen creditsPrefab;
-    [SerializeField] private PauseMenu pauseMenuPrefab;
+    [SerializeField] private UIScreen pauseMenuPrefab;
     [SerializeField] private UIScreen optionsMenuPrefab;
     [SerializeField] private UIScreen consolePrefab;
     [SerializeField] private UIScreen saveSlotsPrefab;
+    [SerializeField] private UIScreen returnToMainMenuPrefab;
+    [SerializeField] private UIScreen deviceLostPrefab;
     [Tooltip("Reusable 'are you sure?' prompt.")]
     [SerializeField] private GameObject promptPrefab; // TODO(#42): UIScreen when UI_Prompt gets its screen script
 
@@ -57,6 +59,8 @@ public class UISettings : ScriptableObject
             case ScreenId.Options: return optionsMenuPrefab;
             case ScreenId.PauseMenu: return pauseMenuPrefab;
             case ScreenId.Console: return consolePrefab;
+            case ScreenId.ReturnToMainMenu: return returnToMainMenuPrefab;
+            case ScreenId.DeviceLost: return deviceLostPrefab;
             default: return null;
         }
     }
