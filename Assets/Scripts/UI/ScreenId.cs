@@ -15,5 +15,7 @@ public enum ScreenId
     Credits = 3,
     Options = 4,
     PauseMenu = 5,
-    Console = 6
+    Console = 6,
+    ReturnToMainMenu = 7,
+    DeviceLost = 8
 }

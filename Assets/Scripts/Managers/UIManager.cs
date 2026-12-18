@@ -9,13 +9,12 @@ using UnityEngine;
 public class UIManager : Singleton<UIManager>
 {
     [SerializeField] private UISettings settings;
-    public UISettings Settings => settings;
 
     // Open screens in the order they were opened. The last one is on top (visible, has the selection).
     private readonly List<UIScreen> openScreens = new();
 
     // Sorting order of the first screen's canvas, the next ones get +1, +2... Canvases that aren't screens yet
-    // (e.g. options in GameManager with 100) stay above them.
+    // (e.g. the console in GameManager with 100) stay above them.
     private const int FirstSortingOrder = 10;
 
     public bool IsAnyScreenOpen => openScreens.Count > 0;
@@ -89,18 +88,6 @@ public class UIManager : Singleton<UIManager>
     public void Back()
     {
         if (IsAnyScreenOpen) TopScreen.Back();
-    }
-
-    /// <summary>
-    /// Covers or uncovers the screen on top by hand.
-    /// TODO(#42): remove when OptionsMenu is a UIScreen, until then it isn't in the stack and has to do it itself.
-    /// </summary>
-    public void SetTopCovered(bool covered)
-    {
-        if (!IsAnyScreenOpen) return;
-        if (covered) TopScreen.RememberSelection();
-        TopScreen.SetCovered(covered);
-        if (!covered) TopScreen.RestoreSelection();
     }
 
     /// <summary>

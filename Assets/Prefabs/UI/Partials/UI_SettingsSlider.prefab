@@ -621,7 +621,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: abd779ef205e8d344b86d0ba8c31c8c9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SettingSlider
-  settingName: 
+  settingName: 0
   suffix: 
   displayMultiplier: 1
   slider: {fileID: 7947018778336152033}

@@ -32,6 +32,7 @@ public class MainMenuStartup : MonoBehaviour
             UIScreen splash = UIManager.Instance.Open(ScreenId.Splash);
             while (splash != null) yield return null; // Wait until it closes, it's destroyed then
         }
+        yield return null;
         UIManager.Instance.Open(ScreenId.MainMenu);
     }
 }
