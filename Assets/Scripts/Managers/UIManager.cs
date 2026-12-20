@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using UnityEngine;
 
 /// <summary>
 /// Keeps the open screens in a stack. Opening a screen puts it on top, going back closes the top one
@@ -8,9 +7,6 @@ using UnityEngine;
 /// </summary>
 public class UIManager : Singleton<UIManager>
 {
-    [SerializeField] private UISettings settings;
-    public UISettings Settings => settings;
-
     // Open screens in the order they were opened. The last one is on top (visible, has the selection).
     private readonly List<UIScreen> openScreens = new();
 
