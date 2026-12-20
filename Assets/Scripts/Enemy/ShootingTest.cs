@@ -3,6 +3,8 @@ using UnityEngine;
 public class ShootingTest : Enemy
 {
     [SerializeField] private Transform firePoint;
+    [SerializeField] private int shotDamage;
+    [SerializeField] private float shotSpread;
     [SerializeField] private float shootingInterval;
     [SerializeField] private float shootingRange;
     [SerializeField] private float pathUpdateInterval = 0.2f; // Seconds between destination updates
@@ -27,14 +29,22 @@ public class ShootingTest : Enemy
         }
         else
         {
-            if(Time.time < nextShootTime) return;
+            StopMoving();
+            if (Time.time < nextShootTime) return;
             nextShootTime = Time.time + shootingInterval;
             Shoot();
         }
     }
     private void Shoot() // hitscan
     {
-        //attack
-        Debug.Log("enemy shot");
+        Ray ray = new(firePoint.position, AimToTarget(firePoint, shotSpread));
+
+        // QueryTriggerInteraction.Ignore: otherwise trigger volumes would stop the bullet
+        if (RaycastIgnoringSelf(ray, shootingRange, out RaycastHit hit))
+        {
+            ApplyDamage(hit.collider, shotDamage);
+        }
+
+        Debug.DrawRay(ray.origin, ray.direction * shootingRange, Color.gray, 0.2f);
     }
 }

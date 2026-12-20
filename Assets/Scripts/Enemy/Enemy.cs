@@ -6,7 +6,7 @@ using UnityEngine.AI;
 /// </summary>
 [RequireComponent(typeof(Collider))] // because of DamageZone.cs
 [RequireComponent(typeof(NavMeshAgent))]
-public class Enemy : MonoBehaviour
+public class Enemy : MonoBehaviour, IDamageable
 {
     [Header("Base Enemy Stats")]
     public int Health;
@@ -19,6 +19,7 @@ public class Enemy : MonoBehaviour
         ? targetCollider.bounds.center
         : TargetTransform.position; // Fallback: transform pivot
     private Collider targetCollider;
+    private static readonly RaycastHit[] hitBuffer = new RaycastHit[8]; // Shared by all enemies, safe because it is filled and read within a single call (main thread only)
     protected virtual void Start()
     {
         agent = GetComponent<NavMeshAgent>();
@@ -73,6 +74,28 @@ public class Enemy : MonoBehaviour
     {
         agent.SetDestination(TargetTransform.position);
     }
+    protected void StopMoving()
+    {
+        agent.ResetPath();
+        agent.velocity = Vector3.zero;
+    }
+    protected void ApplyDamage(Collider hitCollider, int damage)
+    {
+        // GetComponentInParent also finds the component when the collider is on a child
+        IDamageable target = hitCollider.GetComponentInParent<IDamageable>();
+        if (target == null) return; // Nothing found
+
+        target.TakeDamage(damage);
+    }
+    protected bool HasLineOfSight(Transform startPoint)
+    {
+        Vector3 toTarget = TargetAimPoint - startPoint.position;
+        if (!Physics.Raycast(startPoint.position, toTarget.normalized, out RaycastHit hit, toTarget.magnitude, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)) return false;
+        return hit.collider.transform.IsChildOf(TargetTransform) || hit.collider.GetComponentInParent<Enemy>() != null;
+    }
+    #endregion
+
+    #region SHOOTING
     /// <summary>
     /// Returns a normalized direction from startPoint towards the target.
     /// spreadDegree is the half-angle of a cone around the perfect aim direction, 0 means a perfect shot.
@@ -93,6 +116,27 @@ public class Enemy : MonoBehaviour
 
         // Rotate the cone so its axis points at the target instead of along startPoint's forward
         return (Quaternion.LookRotation(aimDirection) * localDir).normalized;
+    }
+    /// <summary>
+    /// Use this to ignore self on hitscan shots
+    /// </summary>
+    protected bool RaycastIgnoringSelf(Ray ray, float distance, out RaycastHit closest)
+    {
+        // RaycastNonAlloc returns hits in no particular order, so we pick the closest one ourselves
+        int count = Physics.RaycastNonAlloc(ray, hitBuffer, distance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+        closest = default;
+        bool found = false;
+
+        for (int i = 0; i < count; i++)
+        {
+            RaycastHit candidate = hitBuffer[i];
+            if (candidate.collider.transform.IsChildOf(transform)) continue; // Our own collider
+            if (found && candidate.distance >= closest.distance) continue;
+
+            closest = candidate;
+            found = true;
+        }
+        return found;
     }
     #endregion
 }
