@@ -2003,6 +2003,7 @@ GameObject:
   - component: {fileID: 1794161997034194256}
   - component: {fileID: 9189211102369497498}
   - component: {fileID: 803348909978326434}
+  - component: {fileID: 7720083236253901818}
   m_Layer: 6
   m_Name: Player
   m_TagString: Player
@@ -2111,6 +2112,31 @@ MonoBehaviour:
   respawnButton: {fileID: 8583787340725768116}
   deviceLostPrompt: {fileID: 5144672443830339467}
   deviceLostPromptButton: {fileID: 4546340533427154771}
+--- !u!114 &7720083236253901818
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3186431772602036917}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8ee82d0172e8bca4f907f255292dcb4c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: '::'
+  shot: {fileID: 0}
+  altshot: {fileID: 0}
+  BulletType: 1
+  proj: {fileID: 919086618046943515, guid: b3565a0d4ff8f3747bf7a4cf4f8bb29d, type: 3}
+  useProjectileGravity: 1
+  rangeProjectileSpeed: 100
+  hitscanRage: 100
+  hitscanlayers:
+    serializedVersion: 2
+    m_Bits: 1
+  bulletLiveTime: 4
+  damage: 20
+  canvas: {fileID: 8117775534993828410}
 --- !u!1 &3254020451450307866
 GameObject:
   m_ObjectHideFlags: 0
