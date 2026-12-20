@@ -188,7 +188,7 @@ GameObject:
   - component: {fileID: 2323210604446731763}
   - component: {fileID: 1257062756699621124}
   - component: {fileID: 871917968519323872}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Model
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2003,7 +2003,7 @@ GameObject:
   - component: {fileID: 1794161997034194256}
   - component: {fileID: 9189211102369497498}
   - component: {fileID: 803348909978326434}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Player
   m_TagString: Player
   m_Icon: {fileID: 0}
@@ -2073,9 +2073,6 @@ MonoBehaviour:
   interactionText: {fileID: 3040118820166553100}
   moveInput: {x: 0, y: 0}
   lookInput: {x: 0, y: 0}
-  mouseSensitivity: 1
-  gamepadSensitivity: 1
-  invertGamepadY: 0
 --- !u!114 &9189211102369497498
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3188,7 +3185,7 @@ GameObject:
   - component: {fileID: 5377277913762934018}
   - component: {fileID: 5174639350290433841}
   - component: {fileID: 3428893444942615590}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Main Camera
   m_TagString: MainCamera
   m_Icon: {fileID: 0}
