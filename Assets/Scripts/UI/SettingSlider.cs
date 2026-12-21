@@ -37,6 +37,7 @@ public class SettingSlider : MonoBehaviour
     public void ResetSetting() // Activated via reset button
     {
         ChangeSetting(GetSliderValue(Defaults));
+        slider.Select();
     }
 
     private void ChangeSetting(float sliderValue)

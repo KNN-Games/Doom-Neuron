@@ -615,6 +615,18 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3353045765150897817, guid: 324e84a7892daef46b33126253770e16, type: 3}
+      propertyPath: m_Navigation.m_Mode
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 3353045765150897817, guid: 324e84a7892daef46b33126253770e16, type: 3}
+      propertyPath: m_Navigation.m_SelectOnUp
+      value: 
+      objectReference: {fileID: 7864773568759463905}
+    - target: {fileID: 3353045765150897817, guid: 324e84a7892daef46b33126253770e16, type: 3}
+      propertyPath: m_Navigation.m_SelectOnDown
+      value: 
+      objectReference: {fileID: 4806454874183762297}
+    - target: {fileID: 3353045765150897817, guid: 324e84a7892daef46b33126253770e16, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
       value: 
       objectReference: {fileID: 192864528405227254}
@@ -654,6 +666,17 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 1750625589113495055, guid: 324e84a7892daef46b33126253770e16, type: 3}
   m_PrefabInstance: {fileID: 1538841825911028710}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &4310922478840106367 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3353045765150897817, guid: 324e84a7892daef46b33126253770e16, type: 3}
+  m_PrefabInstance: {fileID: 1538841825911028710}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
 --- !u!1001 &4876589978500172152
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -766,6 +789,18 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3353045765150897817, guid: 324e84a7892daef46b33126253770e16, type: 3}
+      propertyPath: m_Navigation.m_Mode
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 3353045765150897817, guid: 324e84a7892daef46b33126253770e16, type: 3}
+      propertyPath: m_Navigation.m_SelectOnUp
+      value: 
+      objectReference: {fileID: 5805324303590798884}
+    - target: {fileID: 3353045765150897817, guid: 324e84a7892daef46b33126253770e16, type: 3}
+      propertyPath: m_Navigation.m_SelectOnDown
+      value: 
+      objectReference: {fileID: 4310922478840106367}
     - target: {fileID: 4234480218907552505, guid: 324e84a7892daef46b33126253770e16, type: 3}
       propertyPath: m_Name
       value: UI_MenuButton (2)
@@ -796,6 +831,17 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 1750625589113495055, guid: 324e84a7892daef46b33126253770e16, type: 3}
   m_PrefabInstance: {fileID: 4876589978500172152}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &7864773568759463905 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3353045765150897817, guid: 324e84a7892daef46b33126253770e16, type: 3}
+  m_PrefabInstance: {fileID: 4876589978500172152}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
 --- !u!1001 &7798999140546476000
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -908,6 +954,18 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3353045765150897817, guid: 324e84a7892daef46b33126253770e16, type: 3}
+      propertyPath: m_Navigation.m_Mode
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 3353045765150897817, guid: 324e84a7892daef46b33126253770e16, type: 3}
+      propertyPath: m_Navigation.m_SelectOnUp
+      value: 
+      objectReference: {fileID: 4310922478840106367}
+    - target: {fileID: 3353045765150897817, guid: 324e84a7892daef46b33126253770e16, type: 3}
+      propertyPath: m_Navigation.m_SelectOnDown
+      value: 
+      objectReference: {fileID: 5805324303590798884}
     - target: {fileID: 4234480218907552505, guid: 324e84a7892daef46b33126253770e16, type: 3}
       propertyPath: m_Name
       value: UI_MenuButton
@@ -1069,6 +1127,18 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3353045765150897817, guid: 324e84a7892daef46b33126253770e16, type: 3}
+      propertyPath: m_Navigation.m_Mode
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 3353045765150897817, guid: 324e84a7892daef46b33126253770e16, type: 3}
+      propertyPath: m_Navigation.m_SelectOnUp
+      value: 
+      objectReference: {fileID: 4806454874183762297}
+    - target: {fileID: 3353045765150897817, guid: 324e84a7892daef46b33126253770e16, type: 3}
+      propertyPath: m_Navigation.m_SelectOnDown
+      value: 
+      objectReference: {fileID: 7864773568759463905}
     - target: {fileID: 4234480218907552505, guid: 324e84a7892daef46b33126253770e16, type: 3}
       propertyPath: m_Name
       value: UI_MenuButton (1)
@@ -1094,6 +1164,17 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 324e84a7892daef46b33126253770e16, type: 3}
+--- !u!114 &5805324303590798884 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3353045765150897817, guid: 324e84a7892daef46b33126253770e16, type: 3}
+  m_PrefabInstance: {fileID: 9086239750658638013}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
 --- !u!224 &7373437517965254322 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 1750625589113495055, guid: 324e84a7892daef46b33126253770e16, type: 3}

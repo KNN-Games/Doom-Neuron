@@ -10,12 +10,12 @@ GameObject:
   m_Component:
   - component: {fileID: 5412225546224381691}
   - component: {fileID: 8950253236379028394}
-  - component: {fileID: 8032164497133535304}
   - component: {fileID: 5705364617645945228}
   - component: {fileID: 7297443784199571884}
   - component: {fileID: 7971578450902643220}
   - component: {fileID: 7019813664739480253}
   - component: {fileID: 1766201860534379872}
+  - component: {fileID: 5182464224754003202}
   m_Layer: 5
   m_Name: UI_Splash
   m_TagString: Untagged
@@ -61,30 +61,7 @@ MonoBehaviour:
   hideWhenCovered: 0
   openAtStart: 1
   closeAfter: 2
---- !u!114 &8032164497133535304
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 233942953289031526}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c0094b2029f35974eb8ea03ec224d632, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::UIScreenTransitionEvents
-  onShowStart:
-    m_PersistentCalls:
-      m_Calls: []
-  onShowEnd:
-    m_PersistentCalls:
-      m_Calls: []
-  onHideStart:
-    m_PersistentCalls:
-      m_Calls: []
-  onHideEnd:
-    m_PersistentCalls:
-      m_Calls: []
+  skipDuration: 0.7
 --- !u!223 &5705364617645945228
 Canvas:
   m_ObjectHideFlags: 0
@@ -176,6 +153,67 @@ MonoBehaviour:
   duration: 1.5
   zoomTarget: {fileID: 3745751615075129031}
   zoomPerSecond: 0.015
+--- !u!114 &5182464224754003202
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 233942953289031526}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0b148fe25e99eb48b9724523833bab1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.EventSystems.EventTrigger
+  m_Delegates:
+  - eventID: 2
+    callback:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 8950253236379028394}
+          m_TargetAssemblyTypeName: SplashScreen, Assembly-CSharp
+          m_MethodName: Skip
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 1
+          m_CallState: 2
+  - eventID: 9
+    callback:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 8950253236379028394}
+          m_TargetAssemblyTypeName: SplashScreen, Assembly-CSharp
+          m_MethodName: Skip
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 1
+          m_CallState: 2
+  - eventID: 15
+    callback:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 8950253236379028394}
+          m_TargetAssemblyTypeName: SplashScreen, Assembly-CSharp
+          m_MethodName: Skip
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 1
+          m_CallState: 2
 --- !u!1 &1086449650991382167
 GameObject:
   m_ObjectHideFlags: 0

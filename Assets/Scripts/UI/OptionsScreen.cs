@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.Localization.Components;
 using UnityEngine.UI;
 
@@ -16,6 +17,15 @@ public class OptionsScreen : UIScreen
     [SerializeField] private GameObject graphicsSettingsPanel;
     [SerializeField] private GameObject audioSettingsPanel;
     [SerializeField] private GameObject controlsSettingsPanel;
+    [Header("Navigation (keyboard/gamepad)")]
+    [Tooltip("Parent of all the buttons on the left.")]
+    [SerializeField] private GameObject leftPanel;
+    [SerializeField] private Selectable generalTab;
+    [SerializeField] private Selectable graphicsTab;
+    [SerializeField] private Selectable audioTab;
+    [SerializeField] private Selectable controlsTab;
+    [Tooltip("The key button and the reset button of the first action. What is above them depends on the device.")]
+    [SerializeField] private Selectable[] firstRebindRow;
     [Header("Graphics")]
     [SerializeField] private TMP_Dropdown resolutionDropdown;
     [SerializeField] private TMP_Dropdown windowModeDropdown; // 0 = full screen, 1 = maximized, 2 = windowed
@@ -27,14 +37,16 @@ public class OptionsScreen : UIScreen
 
     private GameSettings Settings => SettingsService.Instance.Current;
     private readonly List<Vector2Int> resolutions = new(); // In the same order as in the dropdown
+    private GameObject openPanel;
+    private Selectable openTab; // The button on the left that opens openPanel
 
     private void OnEnable()
     {
-        InputManager.Instance.DeviceChanged += ShowControls;
+        InputManager.Instance.DeviceChanged += OnDeviceChanged;
     }
     private void OnDisable()
     {
-        if (InputManager.Instance != null) InputManager.Instance.DeviceChanged -= ShowControls;
+        if (InputManager.Instance != null) InputManager.Instance.DeviceChanged -= OnDeviceChanged;
     }
 
     public override void Show()
@@ -49,9 +61,10 @@ public class OptionsScreen : UIScreen
     }
     public override void Back()
     {
-        // The first "back" closes only the expanded list
+        // The first "back" closes only the expanded list, the next one goes back to the buttons on the left
         if (resolutionDropdown.IsExpanded) resolutionDropdown.Hide();
         else if (windowModeDropdown.IsExpanded) windowModeDropdown.Hide();
+        else if (IsSelectionInOpenPanel()) openTab.Select();
         else base.Back();
     }
 
@@ -64,6 +77,54 @@ public class OptionsScreen : UIScreen
 
         if (panelToOpen == graphicsSettingsPanel) ShowGraphics();
         if (panelToOpen == controlsSettingsPanel) ShowControls();
+
+        openPanel = panelToOpen;
+        if (panelToOpen == generalSettingsPanel) openTab = generalTab;
+        else if (panelToOpen == graphicsSettingsPanel) openTab = graphicsTab;
+        else if (panelToOpen == audioSettingsPanel) openTab = audioTab;
+        else openTab = controlsTab;
+        UpdateNavigation();
+    }
+    private void OnDeviceChanged()
+    {
+        ShowControls();
+        UpdateNavigation();
+        // The selected slider could be in the section that has just been hidden (keyboard / gamepad)
+        GameObject selected = EventSystem.current.currentSelectedGameObject;
+        if (selected != null && !selected.activeInHierarchy && IsSelectionInOpenPanel()) GetFirstOption().Select();
+    }
+
+    // Most of the navigation is set in the inspector. Here is only what changes while the options are open.
+    private void UpdateNavigation()
+    {
+        // "Right" on every button on the left goes to the first option of the open panel
+        Selectable firstOption = GetFirstOption();
+        foreach (Selectable button in leftPanel.GetComponentsInChildren<Selectable>())
+        {
+            Navigation navigation = button.navigation; // A struct, so it has to be changed and assigned back
+            navigation.selectOnRight = firstOption;
+            button.navigation = navigation;
+        }
+
+        // "Up" from the first key: the last option of the section above, which is different for a gamepad
+        Selectable aboveKeys = InputManager.Instance.IsGamepad
+            ? gamepadInvertYToggle
+            : keyboardSection.GetComponentInChildren<Selectable>(true);
+        foreach (Selectable button in firstRebindRow)
+        {
+            Navigation navigation = button.navigation;
+            navigation.selectOnUp = aboveKeys;
+            button.navigation = navigation;
+        }
+    }
+    private Selectable GetFirstOption()
+    {
+        return openPanel.GetComponentInChildren<Selectable>(); // Skips inactive ones
+    }
+    private bool IsSelectionInOpenPanel()
+    {
+        GameObject selected = EventSystem.current.currentSelectedGameObject;
+        return selected != null && selected.transform.IsChildOf(openPanel.transform);
     }
     private void ShowGraphics()
     {

@@ -92,6 +92,10 @@ PrefabInstance:
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
       value: 
       objectReference: {fileID: 7165604224471018976}
+    - target: {fileID: 4344749387265602153, guid: df7dbde0ee09ea84cb5a6321c38f0dc0, type: 3}
+      propertyPath: m_HorizontalFit
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 4492930603968087421, guid: df7dbde0ee09ea84cb5a6321c38f0dc0, type: 3}
       propertyPath: m_Name
       value: UI_MenuButton

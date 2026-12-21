@@ -27,7 +27,7 @@ public class UIScreen : MonoBehaviour
     public bool DestroyWhenClosed { get; set; } // Set by UIManager for screens it created from a prefab
     private GameObject lastSelected; // Remembered when another screen covers this one
     private CanvasGroup cg;
-    private UIScreenTransition transition; // Optional, null = show and hide instantly
+    protected UIScreenTransition transition; // Optional, null = show and hide instantly
     private UIScreenTransitionEvents transitionEvents; // Optional, events set in the inspector
     private Coroutine runningTransition;
     private bool isOpen;

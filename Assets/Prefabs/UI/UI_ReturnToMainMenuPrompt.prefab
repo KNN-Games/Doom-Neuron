@@ -1214,6 +1214,14 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3353045765150897817, guid: 324e84a7892daef46b33126253770e16, type: 3}
+      propertyPath: m_Navigation.m_Mode
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 3353045765150897817, guid: 324e84a7892daef46b33126253770e16, type: 3}
+      propertyPath: m_Navigation.m_SelectOnLeft
+      value: 
+      objectReference: {fileID: 1403676377047424666}
+    - target: {fileID: 3353045765150897817, guid: 324e84a7892daef46b33126253770e16, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
       value: 
       objectReference: {fileID: 4546945240068116812}
@@ -1389,6 +1397,14 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3353045765150897817, guid: 324e84a7892daef46b33126253770e16, type: 3}
+      propertyPath: m_Navigation.m_Mode
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 3353045765150897817, guid: 324e84a7892daef46b33126253770e16, type: 3}
+      propertyPath: m_Navigation.m_SelectOnRight
+      value: 
+      objectReference: {fileID: 3197223783111952530}
+    - target: {fileID: 3353045765150897817, guid: 324e84a7892daef46b33126253770e16, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
       value: 
       objectReference: {fileID: 4546945240068116812}
@@ -1436,6 +1452,10 @@ PrefabInstance:
       propertyPath: m_StringReference.m_TableReference.m_TableCollectionName
       value: GUID:d206fd56ebb8772478ccb7b86c52649e
       objectReference: {fileID: 0}
+    - target: {fileID: 4725009388654918976, guid: 324e84a7892daef46b33126253770e16, type: 3}
+      propertyPath: m_Enabled
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 7165604224471018976, guid: 324e84a7892daef46b33126253770e16, type: 3}
       propertyPath: screen
       value: 2
@@ -1447,6 +1467,17 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 324e84a7892daef46b33126253770e16, type: 3}
+--- !u!114 &1403676377047424666 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3353045765150897817, guid: 324e84a7892daef46b33126253770e16, type: 3}
+  m_PrefabInstance: {fileID: 4463829612836071427}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
 --- !u!224 &2718430157813003788 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 1750625589113495055, guid: 324e84a7892daef46b33126253770e16, type: 3}
