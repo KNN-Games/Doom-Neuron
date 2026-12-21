@@ -4,13 +4,18 @@ using UnityEngine.AI;
 /// <summary>
 /// Base class for all enemies. Handles health and navigation basics
 /// </summary>
+/// <remarks>
+/// THIS REMAINS UNFINISHED UNTIL MODELS AND ANIMATIONS FOR STRAY IS READY
+/// <remarks>
 [RequireComponent(typeof(Collider))] // because of DamageZone.cs
 [RequireComponent(typeof(NavMeshAgent))]
 public class Enemy : MonoBehaviour, IDamageable
 {
     [Header("Base Enemy Stats")]
     public int Health;
-
+    [Header("Navigation")]
+    [SerializeField] private float pathUpdateInterval = 0.2f; // Seconds between destination updates
+    private float nextPathUpdateTime;
     public Transform TargetTransform { get; private set; } //as in: the thing the enemy is trying to attack (player or other target)
     protected NavMeshAgent agent;
     // Targeting
@@ -18,6 +23,8 @@ public class Enemy : MonoBehaviour, IDamageable
     targetCollider != null && targetCollider.enabled
         ? targetCollider.bounds.center
         : TargetTransform.position; // Fallback: transform pivot
+
+    protected bool EnemyPaused => (GameManager.Instance.State != GameState.Playing) || !agent.isOnNavMesh;
     private Collider targetCollider;
     private static readonly RaycastHit[] hitBuffer = new RaycastHit[8]; // Shared by all enemies, safe because it is filled and read within a single call (main thread only)
     protected virtual void Start()
@@ -61,22 +68,26 @@ public class Enemy : MonoBehaviour, IDamageable
         toTarget.y = 0f;
         return toTarget.magnitude;
     }
-    protected void FaceTarget()
+    // Turns smoothly
+    protected void FaceTarget(float turnSpeed = 540f) // degrees per second
     {
         Vector3 toTarget = TargetTransform.position - transform.position;
         toTarget.y = 0f;
-        if (toTarget.sqrMagnitude > 0.0001f)
-        {
-            transform.rotation = Quaternion.LookRotation(toTarget);
-        }
+        if (toTarget.sqrMagnitude < 0.0001f) return;
+
+        Quaternion look = Quaternion.LookRotation(toTarget);
+        transform.rotation = Quaternion.RotateTowards(transform.rotation, look, turnSpeed * Time.deltaTime);
     }
+
     protected void MoveToTarget()
     {
+        if (Time.time < nextPathUpdateTime) return;
+        nextPathUpdateTime = Time.time + pathUpdateInterval;
         agent.SetDestination(TargetTransform.position);
     }
     protected void StopMoving()
     {
-        agent.ResetPath();
+        if (agent.hasPath) agent.ResetPath();
         agent.velocity = Vector3.zero;
     }
     protected void ApplyDamage(Collider hitCollider, int damage)
@@ -90,7 +101,10 @@ public class Enemy : MonoBehaviour, IDamageable
     protected bool HasLineOfSight(Transform startPoint)
     {
         Vector3 toTarget = TargetAimPoint - startPoint.position;
-        if (!Physics.Raycast(startPoint.position, toTarget.normalized, out RaycastHit hit, toTarget.magnitude, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)) return false;
+        Ray ray = new(startPoint.position, toTarget.normalized);
+        if (!RaycastIgnoringSelf(ray, toTarget.magnitude, out RaycastHit hit)) return false;
+
+        // Other enemies in the way don't block the decision to shoot
         return hit.collider.transform.IsChildOf(TargetTransform) || hit.collider.GetComponentInParent<Enemy>() != null;
     }
     #endregion
