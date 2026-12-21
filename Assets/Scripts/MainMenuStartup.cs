@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using UnityEngine.Localization.Settings;
 
 /// <summary>
 /// Starts the MainMenu scene: makes sure the GameManager exists, then shows the splash (once) and the main menu.
@@ -32,6 +33,10 @@ public class MainMenuStartup : MonoBehaviour
             UIScreen splash = UIManager.Instance.Open(ScreenId.Splash);
             while (splash != null) yield return null; // Wait until it closes, it's destroyed then
         }
+        // Texts are loaded in the background. Without waiting, the menu would show the texts from the prefab
+        // ("Button") for a moment. It takes only a few frames, the screen is empty then.
+        yield return LocalizationSettings.InitializationOperation; // Also when the language has just been changed
+        yield return LocalizationSettings.StringDatabase.GetAllTables(); // Of the selected language
         yield return null;
         UIManager.Instance.Open(ScreenId.MainMenu);
     }
