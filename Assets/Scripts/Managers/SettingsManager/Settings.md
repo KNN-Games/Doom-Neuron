@@ -1,22 +1,17 @@
 ## How to add a new setting
 
-1. GameSettings: Add a field with it's default value. Modify Validate() to Clamp its value from minimum to maximum.
-2. GameManager prefab: modify settings screen so that the player can change the setting with a slider, button etc.
-3. Add it to SettingType if needed (does it need to be able to be reset individually?)
-4. SettingsUI: 
-   - Add a `[SerializeField] private` reference to the UI
-   - Add a public Set method. Connect that method to the UI object in inspector. 
-   - Modify `RefreshUI()` to also reflect the new setting.
-   - Modify `ResetSetting(SettingType settingName)` to have a case for the new setting (if needed).
-5. Add a method that is a listener to where that setting should be applied (SettingsApplier for generic)
+1. GameSettings: add a field with its default value. Modify Validate() to clamp its value from minimum to maximum.
+2. Use the setting in the game: add it to SettingsApplier, or (like PlayerController) listen to `SettingsService.Instance.Changed`.
+3. Add a control to the `UI_Settings` prefab:
+   - A slider: add the setting to SettingType and to both methods at the bottom of SettingSlider. Then put a `UI_SettingsSlider` in the prefab and choose the setting in the inspector.
+   - Anything else (toggle, dropdown, button): add a method to OptionsScreen that changes `Settings` and calls `Save()`. Connect it in the inspector. Show the current value in `ShowGraphics()` or `ShowControls()`.
 
-## How settings work:
+## How settings work
 
-When the game starts it reads a saved GameSettings and creates a new, default one if it doesn't exist.
+When the game starts, SettingsService reads the saved GameSettings from a file (or creates default ones).
 
-When opening settings menu:
+The options window (OptionsScreen) changes `SettingsService.Instance.Current`:
 
-1. A `draft` is created (copy of `Current` settings).
-2. Every time you change something only the `draft` is modified, its values are immediately applied to game (not all values work with draft because either rapid changes would cause lag or it doesn't make sense)
-3. If you save the `draft` is set as the new true source of setting values and saved to disk. `draft` becomes the new `Current`.
-4. If you discard the `draft` the values are set to those from `Current` and `draft` is discarded.
+1. Sliders call `Preview()` while they move: everyone who listens to `Changed` uses the new value, but nothing is saved yet. The render scale waits for saving, because changing it all the time causes lag.
+2. Toggles, dropdowns, languages and keys call `Save()` right away.
+3. Closing the window calls `Save()`: the file is written and everything is applied.
