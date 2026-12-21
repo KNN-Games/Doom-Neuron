@@ -19,13 +19,18 @@ public class UIScreen : MonoBehaviour
     [Tooltip("Hidden while another screen is open on top of it (e.g. the HUD under the pause menu). " +
              "Don't use it on a screen that has other screens inside it, they would be hidden too.")]
     [SerializeField] private bool hideWhenCovered;
+    [Tooltip("On: opens by itself when the scene starts. Off: hidden until something calls Open(). " +
+             "The object has to be active in the scene, an inactive one always waits for Open().")]
+    [SerializeField] private bool openAtStart = true;
 
     public bool PausesGame => pausesGame;
+    public bool DestroyWhenClosed { get; set; } // Set by UIManager for screens it created from a prefab
     private GameObject lastSelected; // Remembered when another screen covers this one
     private CanvasGroup cg;
-    private UIScreenTransition transition; // Optional, null = show and hide instantly
+    protected UIScreenTransition transition; // Optional, null = show and hide instantly
     private UIScreenTransitionEvents transitionEvents; // Optional, events set in the inspector
     private Coroutine runningTransition;
+    private bool isOpen;
     private bool isCovered; // Another screen is open on top of this one
     private bool isHiding;  // The hide animation is playing
 
@@ -36,6 +41,14 @@ public class UIScreen : MonoBehaviour
         cg.ignoreParentGroups = true;
         transition = GetComponent<UIScreenTransition>();
         transitionEvents = GetComponent<UIScreenTransitionEvents>();
+    }
+
+    // In Start, because UIManager may not exist yet in Awake
+    protected virtual void Start()
+    {
+        if (openAtStart) Open(); // Does nothing if it's already open
+        // A screen that was inactive in the scene gets its Start only after it's opened, it can't be hidden then
+        else if (!isOpen) gameObject.SetActive(false);
     }
 
     private void OnDestroy()
@@ -66,6 +79,7 @@ public class UIScreen : MonoBehaviour
     /// </summary>
     public virtual void Show()
     {
+        isOpen = true;
         isCovered = false;
         SetVisible(true, false);
     }
@@ -74,7 +88,16 @@ public class UIScreen : MonoBehaviour
     /// </summary>
     public virtual void Hide(bool instantly)
     {
+        isOpen = false;
         SetVisible(false, instantly);
+    }
+
+    /// <summary>
+    /// Creates the other screen from its prefab in UISettings and opens it.
+    /// </summary>
+    public void OpenOther(ScreenId id)
+    {
+        UIManager.Instance.Open(id);
     }
 
     /// <summary>
@@ -149,10 +172,7 @@ public class UIScreen : MonoBehaviour
         // A coroutine can't run on an inactive object, so a screen that is already hidden is just deactivated
         if (instantly || transition == null || !gameObject.activeInHierarchy)
         {
-            isHiding = false;
-            gameObject.SetActive(false);
-            if (transitionEvents != null && wasActive) transitionEvents.HideEnd();
-            OnHidden();
+            FinishHiding(wasActive);
         }
         else
         {
@@ -172,11 +192,18 @@ public class UIScreen : MonoBehaviour
     private IEnumerator HideAfterTransition()
     {
         yield return transition.PlayHide();
-        isHiding = false;
         runningTransition = null;
+        FinishHiding(true);
+    }
+
+    private void FinishHiding(bool callEvents)
+    {
+        isHiding = false;
         gameObject.SetActive(false);
-        if (transitionEvents != null) transitionEvents.HideEnd();
+        if (transitionEvents != null && callEvents) transitionEvents.HideEnd();
         OnHidden();
+        // A screen that is only covered (hideWhenCovered) is hidden but still open, it will come back
+        if (DestroyWhenClosed && !isOpen) Destroy(gameObject);
     }
 
     /// <summary>
