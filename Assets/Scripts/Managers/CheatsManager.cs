@@ -26,11 +26,12 @@ public class CheatsManager : Singleton<CheatsManager>
             {"hp", AddHealth},
             {"blackbile", AddHardDamage},
             {"divine", ToggleInvulnerability},
-            {"suicide", Die},
             {"die", Die},
             {"settinginfo", PrintSettingInfo},
             {"saveinfo", PrintSaveInfo},
             {"whole", Resurrect},
+            {"getacc", GiveAccessory},
+            {"printacc", PrintAccessories}
         };
     }
 
@@ -181,6 +182,37 @@ public class CheatsManager : Singleton<CheatsManager>
         }
         SaveManager.Instance.PrintCurrentSaveInfo();
         Write("Look in the console to see the values");
+    }
+    private void GiveAccessory(string[] args) // Gives an accessory to the player. Usage: accessory <name>
+    {
+        if (!IsPlayerPresent)
+        {
+            Write("You cannot wear accessories when you don't exist");
+            return;
+        }
+        if (args.Length == 0)
+        {
+            Write("Usage: accessory <name>");
+            return;
+        }
+        Accessory a = AccessoryManager.Instance.FindByName(args[0]);
+        if (a == null)
+        {
+            Write($"Unknown accessory: {args[0]}");
+            return;
+        }
+        Write(AccessoryManager.Instance.PutAccessoryInInventory(a)
+            ? $"Added {a.name}"
+            : $"{a.name} is already in the inventory");
+    }
+    private void PrintAccessories(string[] args) // Lists equipped accessories. Usage: accessories
+    {
+        if (!IsPlayerPresent)
+        {
+            Write("You cannot wear accessories when you don't exist");
+            return;
+        }
+        Write(AccessoryManager.Instance.GetEquippedAccessoriesInfo());
     }
     #endregion
 }

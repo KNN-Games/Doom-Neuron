@@ -12,9 +12,11 @@ using UnityEngine;
 public class PlayerController : Singleton<PlayerController>
 {
     [HideInInspector] public Transform playerTransform;
-    [Header("Stats")]
-    public float moveSpeed = 8f;
-    public float jumpHeight = 1.5f;
+    [Header("Base stats")]
+    [field: SerializeField] public PlayerStat MoveSpeedStat { get; private set; } = new(8f);
+    [field: SerializeField] public PlayerStat JumpHeightStat { get; private set; } = new(1.5f);
+    private float MoveSpeed => MoveSpeedStat.Value;
+    private float JumpHeight => JumpHeightStat.Value;
     public float gravity = -9.81f; // Earth gravity
     [Header("References")]
     public Camera camera; // As in: player camera
@@ -59,7 +61,7 @@ public class PlayerController : Singleton<PlayerController>
         // WASD movement
         Vector3 movement = transform.right * moveInput.x + transform.forward * moveInput.y;
         movement.Normalize();
-        characterController.Move(moveSpeed * Time.deltaTime * movement);
+        characterController.Move(MoveSpeed * Time.deltaTime * movement);
 
         // Gravity
         if (characterController.isGrounded && velocity.y < 0) // Apparently this prevents problems with floor collision
@@ -107,7 +109,7 @@ public class PlayerController : Singleton<PlayerController>
     {
         if (characterController.isGrounded)
         {
-            velocity.y = Mathf.Sqrt(jumpHeight * -2f * gravity);
+            velocity.y = Mathf.Sqrt(JumpHeight * -2f * gravity);
         }
     }
     public void Interact()
