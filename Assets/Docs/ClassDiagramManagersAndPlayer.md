@@ -7,11 +7,11 @@ Uwagi co do diagramu:
 classDiagram
     direction TB
 
-    class MonoBehaviour {UNITY COMPONENT}
+    class MonoBehaviour {<<UNITY COMPONENT>>}
 
     class Singleton~T~ {
     <<Abstract>>
-    +Instance T
+    +Instance$ T
     }
     MonoBehaviour <|-- Singleton~T~
 
@@ -40,7 +40,7 @@ classDiagram
     class SaveManager {
     +Save()
     +Load()
-    +Delete()
+    +DeleteSave()
     }
     SaveManager ..> GameManager
     SaveManager ..> PlayerController
@@ -76,7 +76,7 @@ classDiagram
     CheatsManager ..> InputManager : OnConfirmPressed
     PlayerController ..> InputManager : OnDeviceChanged, OnInputFunctions, IsGamepad
     InputManager -- DeviceType : DeviceType jest w InputManager
-    UIManager ..> InputManager
+    InputManager ..> UIManager
     Singleton~T~ <|-- InputManager
 
     class UIManager {
@@ -123,7 +123,7 @@ classDiagram
     +ManySmallFunctions()
     }
 
-    class ScriptableObject {UNITY COMPONENT}
+    class ScriptableObject {<<UNITY COMPONENT>>}
     
     class UISettings {
     -ReferencesToUI
@@ -140,22 +140,20 @@ classDiagram
     UIScreen <|-- AllUICLasses
     UIManager "1" o-- "0..*" UIScreen : openScreens
 
-
-
     class GameSettings {
     <<Serializable>>
     +ManyPrimitiveFields
     +Validate()
     }
-    SettingService ..> GameSettings
+    SettingsService ..> GameSettings
 
     class SettingsApplier {
     -Apply(GameSettings setting, bool isPreview)
     }
-    SettingsApplier ..> SettingService
+    SettingsApplier ..> SettingsService
     MonoBehaviour <|-- SettingsApplier
 
-    class SettingService {
+    class SettingsService {
     +Instance SettingService
     + Current : GameSettings
     + Changed : event Action~GameSettings, bool~
@@ -165,5 +163,10 @@ classDiagram
     -WriteToDisk()
     -LoadFromDisk()
     }
+
+    CheatsManager ..> PlayerHealth
+    CheatsManager ..> SettingsService
+    PlayerController ..> SettingsService : OnChanged
+    SaveManager ..> InputManager
 
 ```
