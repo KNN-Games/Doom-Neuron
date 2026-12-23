@@ -15,7 +15,7 @@ MonoBehaviour:
   Path: Assets/FMOD/DoomNeuron/Build/Desktop/Master.strings.bank
   Name: Master.strings
   StudioPath: bank:/Master.strings
-  lastModified: 639335850333808888
+  lastModified: 639335911563507856
   FileSizes:
   - Name: 
     Value: 1216
@@ -100,7 +100,7 @@ MonoBehaviour:
   StringsBanks:
   - {fileID: -8419038781114380031}
   cacheVersion: 132096
-  cacheTime: 639335850333808888
+  cacheTime: 639335911563507856
   SerializableEventsDict:
   - key: event:/Music/Dark_Dungeon
     index: 0
@@ -125,7 +125,7 @@ MonoBehaviour:
   Path: Assets/FMOD/DoomNeuron/Build/Desktop/Master.bank
   Name: Master
   StudioPath: bank:/Master
-  lastModified: 639335850333793802
+  lastModified: 639335911563492804
   FileSizes: []
   Exists: 1
 --- !u!114 &4858439680538177266

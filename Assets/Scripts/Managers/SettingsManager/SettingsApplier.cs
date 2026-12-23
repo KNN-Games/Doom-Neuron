@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.Audio;
 using UnityEngine.InputSystem;
 using UnityEngine.Localization.Settings;
 using UnityEngine.Rendering.Universal;
@@ -10,7 +9,7 @@ using UnityEngine.Rendering.Universal;
 /// </summary>
 public class SettingsApplier : MonoBehaviour
 {
-    [SerializeField] private AudioMixer audioMixer;
+
     [SerializeField] private UniversalRenderPipelineAsset urpAsset;
     [SerializeField] private InputActionAsset inputActions; // The same asset that PlayerInput uses
 
@@ -34,9 +33,6 @@ public class SettingsApplier : MonoBehaviour
     private void Apply(GameSettings setting, bool isPreview)
     {
         // Settings with live-preview
-        ApplyVolume("MasterVolume", setting.masterVolume);
-        ApplyVolume("MusicVolume", setting.musicVolume);
-        ApplyVolume("SoundEffectsVolume", setting.sfxVolume);
         ApplyLanguage(setting.language);
         ApplyBindings(setting.bindingOverridesJson);
 
@@ -45,12 +41,6 @@ public class SettingsApplier : MonoBehaviour
         // Settings exempt from live-preview
         ApplyScreen(setting);
         urpAsset.renderScale = setting.renderScale; // too laggy for preview
-    }
-
-    private void ApplyVolume(string mixerParameter, float volume) // volume: 0-1
-    {
-        float dB = Mathf.Log10(Mathf.Max(volume, 0.0001f)) * 20f; // 0 would give -infinity, so clamp
-        audioMixer.SetFloat(mixerParameter, dB);
     }
 
     private void ApplyLanguage(string languageCode)

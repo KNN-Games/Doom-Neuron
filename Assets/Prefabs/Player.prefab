@@ -3183,7 +3183,6 @@ GameObject:
   m_Component:
   - component: {fileID: 8682774180121958601}
   - component: {fileID: 5377277913762934018}
-  - component: {fileID: 5174639350290433841}
   - component: {fileID: 3428893444942615590}
   - component: {fileID: 6653940030224916700}
   m_Layer: 0
@@ -3259,14 +3258,6 @@ Camera:
   m_OcclusionCulling: 1
   m_StereoConvergence: 10
   m_StereoSeparation: 0.022
---- !u!81 &5174639350290433841
-AudioListener:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6963880705769110696}
-  m_Enabled: 1
 --- !u!114 &3428893444942615590
 MonoBehaviour:
   m_ObjectHideFlags: 0
