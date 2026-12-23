@@ -70,3 +70,9 @@
 
 # Wypiekane światło jest binarne mimo rozszerzenia .asset (późniejsza reguła wygrywa)
 LightingData.asset filter=lfs diff=lfs merge=lfs -text
+
+# FMOD built banks
+*.bank filter=lfs diff=lfs merge=lfs -text
+
+# FMOD Studio metadata
+FMOD/Metadata/** text eol=lf

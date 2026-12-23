@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<objects serializationModel="Studio.02.04.00">
+	<object class="AudioFile" id="{f805612e-c39d-4cc1-90e1-8dbe7ba23782}">
+		<property name="assetPath">
+			<value>Music/Music_Arena.mp3</value>
+		</property>
+		<property name="isStreaming">
+			<value>true</value>
+		</property>
+		<property name="frequencyInKHz">
+			<value>44.100000000000001</value>
+		</property>
+		<property name="channelCount">
+			<value>2</value>
+		</property>
+		<property name="length">
+			<value>144.09142857142857</value>
+		</property>
+		<relationship name="masterAssetFolder">
+			<destination>{d63b305b-5b2c-494c-9ba0-8a1ac4cad3ab}</destination>
+		</relationship>
+	</object>
+</objects>
