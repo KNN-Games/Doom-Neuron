@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using UnityEngine;
 
 /// <summary>
 /// Keeps the open screens in a stack. Opening a screen puts it on top, going back closes the top one
@@ -7,16 +8,40 @@ using System.Collections.Generic;
 /// </summary>
 public class UIManager : Singleton<UIManager>
 {
+    [SerializeField] private UISettings settings;
+
     // Open screens in the order they were opened. The last one is on top (visible, has the selection).
     private readonly List<UIScreen> openScreens = new();
 
     // Sorting order of the first screen's canvas, the next ones get +1, +2... Canvases that aren't screens yet
-    // (e.g. options in GameManager with 100) stay above them.
+    // (e.g. the console in GameManager with 100) stay above them.
     private const int FirstSortingOrder = 10;
 
     public bool IsAnyScreenOpen => openScreens.Count > 0;
     private UIScreen TopScreen => IsAnyScreenOpen ? openScreens[openScreens.Count - 1] : null;
 
+    /// <summary>
+    /// Creates the screen from its prefab in UISettings and opens it. It's destroyed when it closes.
+    /// Returns the created screen, or null if there is no prefab for it.
+    /// </summary>
+    public UIScreen Open(ScreenId id)
+    {
+        UIScreen prefab = settings.GetScreenPrefab(id);
+        if (prefab == null)
+        {
+            Debug.LogError($"No prefab for the {id} screen in UISettings", settings);
+            return null;
+        }
+        UIScreen screen = Instantiate(prefab);
+        screen.name = prefab.name; // Without "(Clone)"
+        screen.DestroyWhenClosed = true;
+        Open(screen);
+        return screen;
+    }
+
+    /// <summary>
+    /// Opens a screen that already exists, e.g. a prompt inside another screen.
+    /// </summary>
     public void Open(UIScreen screen)
     {
         if (openScreens.Contains(screen)) return;
