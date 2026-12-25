@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -11,10 +12,11 @@ using UnityEngine.AI;
 [RequireComponent(typeof(NavMeshAgent))]
 public class Enemy : MonoBehaviour, IDamageable
 {
+    public event Action Died;
     [Header("Base Enemy Stats")]
     public int Health;
     [Header("Navigation")]
-    [SerializeField] private float pathUpdateInterval = 0.2f; // Seconds between destination updates
+    [SerializeField] private float pathUpdateInterval = 0.2f; // Seconds between destination update
     private float nextPathUpdateTime;
     public Transform TargetTransform { get; private set; } //as in: the thing the enemy is trying to attack (player or other target)
     protected NavMeshAgent agent;
@@ -46,6 +48,7 @@ public class Enemy : MonoBehaviour, IDamageable
     }
     public void Die()
     {
+        Died?.Invoke();
         Destroy(gameObject);
     }
     #region HELPER METHODS
@@ -81,6 +84,7 @@ public class Enemy : MonoBehaviour, IDamageable
 
     protected void MoveToTarget()
     {
+        FaceTarget();
         if (Time.time < nextPathUpdateTime) return;
         nextPathUpdateTime = Time.time + pathUpdateInterval;
         agent.SetDestination(TargetTransform.position);
@@ -123,8 +127,8 @@ public class Enemy : MonoBehaviour, IDamageable
         if (spreadDegree <= 0f) return aimDirection;
 
         // Random direction inside a cone around the local +Z axis
-        float theta = Random.Range(0f, Mathf.PI * 2f); // random angle around the axis
-        float z = Mathf.Cos(spreadDegree * Mathf.Deg2Rad * Random.value);
+        float theta = UnityEngine.Random.Range(0f, Mathf.PI * 2f); // random angle around the axis
+        float z = Mathf.Cos(spreadDegree * Mathf.Deg2Rad * UnityEngine.Random.value);
         float r = Mathf.Sqrt(1f - z * z);
         Vector3 localDir = new(r * Mathf.Cos(theta), r * Mathf.Sin(theta), z);
 

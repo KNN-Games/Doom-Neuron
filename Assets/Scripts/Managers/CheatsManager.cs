@@ -31,6 +31,7 @@ public class CheatsManager : Singleton<CheatsManager>
             {"settinginfo", PrintSettingInfo},
             {"saveinfo", PrintSaveInfo},
             {"whole", Resurrect},
+            {"killall", KiLLAllEnemies}
         };
     }
 
@@ -181,6 +182,25 @@ public class CheatsManager : Singleton<CheatsManager>
         }
         SaveManager.Instance.PrintCurrentSaveInfo();
         Write("Look in the console to see the values");
+    }
+    private void KiLLAllEnemies(string[] args)
+    {
+        if(!IsPlayerPresent)
+        {
+            Write("You cannot kill if you don't exist");
+            return;
+        }
+        Enemy[] enemies = FindObjectsByType<Enemy>();
+        if(enemies.Length == 0)
+        {
+            Write("Nothing to kill");
+            return;
+        }
+        foreach(Enemy enemy in enemies)
+        {
+            enemy.Die();
+        }
+        Write("Killed: " + enemies.Length + " enemies");
     }
     #endregion
 }
