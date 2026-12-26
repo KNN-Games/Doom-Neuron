@@ -14,7 +14,7 @@ public class Enemy : MonoBehaviour, IDamageable
 {
     public event Action Died;
     [Header("Base Enemy Stats")]
-    public int Health;
+    public int health;
     [Header("Navigation")]
     [SerializeField] private float pathUpdateInterval = 0.2f; // Seconds between destination update
     private float nextPathUpdateTime;
@@ -32,16 +32,16 @@ public class Enemy : MonoBehaviour, IDamageable
     protected virtual void Start()
     {
         agent = GetComponent<NavMeshAgent>();
-        if (Health <= 0)
+        if (health <= 0)
         {
             Debug.LogError("Enemy health is not set. Please set the health value in the inspector.");
             Destroy(gameObject);
         }
     }
-    public void TakeDamage(int damage)
+    public virtual void TakeDamage(int damage)
     {
-        Health -= damage;
-        if (Health <= 0)
+        health -= damage;
+        if (health <= 0)
         {
             Die();
         }
