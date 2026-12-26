@@ -7,7 +7,7 @@ using UnityEngine.AI;
 /// </summary>
 /// <remarks>
 /// THIS REMAINS UNFINISHED UNTIL MODELS AND ANIMATIONS FOR STRAY IS READY
-/// <remarks>
+/// </remarks>
 [RequireComponent(typeof(Collider))] // because of DamageZone.cs
 [RequireComponent(typeof(NavMeshAgent))]
 public class Enemy : MonoBehaviour, IDamageable
@@ -28,7 +28,7 @@ public class Enemy : MonoBehaviour, IDamageable
 
     protected bool EnemyPaused => (GameManager.Instance.State != GameState.Playing) || !agent.isOnNavMesh;
     private Collider targetCollider;
-    private static readonly RaycastHit[] hitBuffer = new RaycastHit[8]; // Shared by all enemies, safe because it is filled and read within a single call (main thread only)
+    private static readonly RaycastHit[] hitBuffer = new RaycastHit[16]; // Shared by all enemies, safe because it is filled and read within a single call (main thread only)
     protected virtual void Start()
     {
         agent = GetComponent<NavMeshAgent>();
@@ -84,7 +84,6 @@ public class Enemy : MonoBehaviour, IDamageable
 
     protected void MoveToTarget()
     {
-        FaceTarget();
         if (Time.time < nextPathUpdateTime) return;
         nextPathUpdateTime = Time.time + pathUpdateInterval;
         agent.SetDestination(TargetTransform.position);
@@ -105,11 +104,17 @@ public class Enemy : MonoBehaviour, IDamageable
     protected bool HasLineOfSight(Transform startPoint)
     {
         Vector3 toTarget = TargetAimPoint - startPoint.position;
-        Ray ray = new(startPoint.position, toTarget.normalized);
-        if (!RaycastIgnoringSelf(ray, toTarget.magnitude, out RaycastHit hit)) return false;
+        int count = Physics.RaycastNonAlloc(startPoint.position, toTarget.normalized, hitBuffer,
+            toTarget.magnitude, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
 
-        // Other enemies in the way don't block the decision to shoot
-        return hit.collider.transform.IsChildOf(TargetTransform) || hit.collider.GetComponentInParent<Enemy>() != null;
+        for (int i = 0; i < count; i++)
+        {
+            Collider hit = hitBuffer[i].collider;
+            if (hit.transform.IsChildOf(TargetTransform)) continue;
+            if (hit.GetComponentInParent<Enemy>() != null) continue; // Includes self
+            return false; // Something else is in the way
+        }
+        return true;
     }
     #endregion
 

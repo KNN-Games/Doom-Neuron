@@ -128,8 +128,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e10f8a3a2d7017545af1735627abb908, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Stray
-  Health: 10
-  targetTransform: {fileID: 0}
+  health: 10
   pathUpdateInterval: 0.2
 --- !u!195 &8991783431443983215
 NavMeshAgent:
