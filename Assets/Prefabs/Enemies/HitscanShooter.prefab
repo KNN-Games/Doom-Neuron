@@ -155,6 +155,7 @@ MonoBehaviour:
   pathUpdateInterval: 0.2
   firePoint: {fileID: 9130210452251564817}
   shotDamage: 20
+  shotHardDamage: 15
   shotSpread: 5
   shootingInterval: 1
   shootingRange: 10
@@ -168,7 +169,7 @@ GameObject:
   m_Component:
   - component: {fileID: 9130210452251564817}
   m_Layer: 3
-  m_Name: GameObject
+  m_Name: FirePoint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

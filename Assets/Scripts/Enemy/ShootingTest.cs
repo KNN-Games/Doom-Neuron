@@ -8,6 +8,7 @@ public class ShootingTest : Enemy
     [Header("Shooting test stats")]
     [SerializeField] private Transform firePoint;
     [SerializeField] private int shotDamage;
+    [SerializeField] private int shotHardDamage;
     [SerializeField] private float shotSpread;
     [SerializeField] private float shootingInterval;
     [SerializeField] private float shootingRange;
@@ -42,7 +43,7 @@ public class ShootingTest : Enemy
         // QueryTriggerInteraction.Ignore: otherwise trigger volumes would stop the bullet
         if (RaycastIgnoringSelf(ray, shootingRange, out RaycastHit hit))
         {
-            ApplyDamage(hit.collider, shotDamage);
+            ApplyDamage(hit.collider, shotDamage, shotHardDamage);
         }
 
         Debug.DrawRay(ray.origin, ray.direction * shootingRange, Color.gray, 0.2f);

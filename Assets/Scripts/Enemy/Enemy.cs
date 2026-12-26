@@ -93,13 +93,17 @@ public class Enemy : MonoBehaviour, IDamageable
         if (agent.hasPath) agent.ResetPath();
         agent.velocity = Vector3.zero;
     }
-    protected void ApplyDamage(Collider hitCollider, int damage)
+    protected void ApplyDamage(Collider hitCollider, int damage, int hardDamage = 0)
     {
         // GetComponentInParent also finds the component when the collider is on a child
         IDamageable target = hitCollider.GetComponentInParent<IDamageable>();
         if (target == null) return; // Nothing found
 
         target.TakeDamage(damage);
+        if (target is PlayerHealth playerHealth)
+        {
+            playerHealth.TakeHardDamage(hardDamage);
+        }
     }
     protected bool HasLineOfSight(Transform startPoint)
     {
