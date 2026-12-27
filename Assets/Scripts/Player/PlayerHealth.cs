@@ -94,4 +94,15 @@ public class PlayerHealth : Singleton<PlayerHealth>
             Debug.LogWarning("damage reduction made the player invincible. Is this intended?");
         }
     }
+
+    //Added By Dawid Tempski - refeneced in shoot.cs
+    public void Hurtyourself(int damage)
+    {
+        CurrentBlood -= damage;
+        UpdateHealthBar();
+        if (CurrentBlood <= 0)
+        {
+            Die();
+        }
+    }
 }

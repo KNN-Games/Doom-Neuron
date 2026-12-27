@@ -1,16 +1,10 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
-public interface ChangeWeapon
-{
-    void ChangeFirerate(float amount);
-    void UpdateEquipment(string type, string name, string stat, int amount);
-    void UpdateEquipmentName(string type, string name);
-}
-public class shoot : MonoBehaviour, ChangeWeapon
+public class shoot : MonoBehaviour
 {
     //sound TBA
-    public AudioClip shot, altshot;
-    private AudioSource shotSource, altSource;
+    //public AudioClip shot, altshot;
+    //private AudioSource shotSource, altSource;
 
 
 
@@ -28,9 +22,7 @@ public class shoot : MonoBehaviour, ChangeWeapon
     [SerializeField] private LayerMask hitscanlayers;
 
 
-
     public int picked_weapon = 1;
-    [SerializeField] private GameObject proj;
 
 
     //połączenia z innymi plikami
@@ -38,24 +30,16 @@ public class shoot : MonoBehaviour, ChangeWeapon
     [SerializeField] public weapon1 slot1;
     [SerializeField] public weapon1 slot2;
     [SerializeField] public weapon1 slot3;
-    public void ChangeFirerate(float amount)
-    {
-        
-    }
-    public void UpdateEquipment(string type, string name, string stat, int amount)
-    {
-        
-    }
-    public void UpdateEquipmentName(string type, string name)
-    {
-
-    }
+    [SerializeField] public GameObject player;
+    [SerializeField] private GameObject proj;
     
-// Start is called once before the first execution of Update after the MonoBehaviour is created
+
+
+    // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        shotSource = gameObject.AddComponent<AudioSource>();
-        altSource = gameObject.AddComponent<AudioSource>();
+        //shotSource = gameObject.AddComponent<AudioSource>();
+        //altSource = gameObject.AddComponent<AudioSource>();
         InitWeapon(slot1);
         InitWeapon(slot2);
         InitWeapon(slot3);
@@ -114,7 +98,8 @@ public class shoot : MonoBehaviour, ChangeWeapon
             CreateProjectile();
         }
 
-        //remove player hp TBA
+        player.GetComponent<PlayerHealth>().Hurtyourself(healthcost);//zadaj sobie obrażenia
+
         weapon.cooldown.StartCooldown();
 
     }
@@ -140,7 +125,7 @@ public class shoot : MonoBehaviour, ChangeWeapon
     }
     private void OnDrawGizmos()//creates the hitscan line
     {
-        Gizmos.color = Color.green;
-        Gizmos.DrawLine(transform.position, transform.position + Camera.main.transform.forward * hitscanRage);
+        //Gizmos.color = Color.green;
+        //Gizmos.DrawLine(transform.position, transform.position + Camera.main.transform.forward * hitscanRage);
     }
 }
