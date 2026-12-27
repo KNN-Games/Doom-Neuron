@@ -98,7 +98,7 @@ public class shoot : MonoBehaviour
             CreateProjectile();
         }
 
-        player.GetComponent<PlayerHealth>().Hurtyourself(healthcost);//zadaj sobie obrażenia
+        player.GetComponent<PlayerHealth>().TakeDamage(healthcost);//zadaj sobie obrażenia
 
         weapon.cooldown.StartCooldown();
 
@@ -106,7 +106,9 @@ public class shoot : MonoBehaviour
     private void CreateProjectile()
     {
         GameObject bullet = Instantiate(proj, transform.position, Quaternion.identity);
-        Destroy(bullet, bulletLiveTime);
+        bullet.GetComponent<Bullet_data>().changevalue("damage",damage);
+        Destroy(bullet, bulletLiveTime);//range
+        //give bullet movement
         Rigidbody rb = bullet.GetComponent<Rigidbody>();
         if (useProjectileGravity)
         {
