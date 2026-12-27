@@ -38,15 +38,7 @@ public class ShootingTest : Enemy
     private bool IsTargetShootable(float range) => FlatDistanceToTarget() < range && HasLineOfSight(firePoint);
     private void Shoot() // hitscan
     {
-        Ray ray = new(firePoint.position, AimToTarget(firePoint, shotSpread));
-
-        // QueryTriggerInteraction.Ignore: otherwise trigger volumes would stop the bullet
-        if (RaycastIgnoringSelf(ray, shootingRange, out RaycastHit hit))
-        {
-            ApplyDamage(hit.collider, shotDamage, shotHardDamage);
-        }
-
-        Debug.DrawRay(ray.origin, ray.direction * shootingRange, Color.gray, 0.2f);
+        FightUtility.Hitscan(transform, firePoint.position, TargetAimPoint, shotDamage, shotHardDamage, shotSpread);
     }
     #region STATES
     private class MovingState : EnemyState<ShootingTest>

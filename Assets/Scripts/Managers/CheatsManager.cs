@@ -126,7 +126,7 @@ public class CheatsManager : Singleton<CheatsManager>
             return;
         }
         int amount = int.Parse(args[0]);
-        PlayerHealth.Instance.TakeHardDamage(amount);
+        PlayerHealth.Instance.TakeDamage(0, amount);
         Write($"Added {amount} black bile");
     }
     private void Die(string[] args) // Instantly kills the player. Usage: suicide

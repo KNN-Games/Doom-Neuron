@@ -38,8 +38,9 @@ public class Enemy : MonoBehaviour, IDamageable
             Destroy(gameObject);
         }
     }
-    public virtual void TakeDamage(int damage)
+    public virtual void TakeDamage(int damage, int hardDamage = 0) // Enemies ignore hardDamage
     {
+        if (health <= 0 || damage <= 0) return;
         health -= damage;
         if (health <= 0)
         {
@@ -93,18 +94,6 @@ public class Enemy : MonoBehaviour, IDamageable
         if (agent.hasPath) agent.ResetPath();
         agent.velocity = Vector3.zero;
     }
-    protected void ApplyDamage(Collider hitCollider, int damage, int hardDamage = 0)
-    {
-        // GetComponentInParent also finds the component when the collider is on a child
-        IDamageable target = hitCollider.GetComponentInParent<IDamageable>();
-        if (target == null) return; // Nothing found
-
-        target.TakeDamage(damage);
-        if (target is PlayerHealth playerHealth)
-        {
-            playerHealth.TakeHardDamage(hardDamage);
-        }
-    }
     protected bool HasLineOfSight(Transform startPoint)
     {
         Vector3 toTarget = TargetAimPoint - startPoint.position;
@@ -119,51 +108,6 @@ public class Enemy : MonoBehaviour, IDamageable
             return false; // Something else is in the way
         }
         return true;
-    }
-    #endregion
-
-    #region SHOOTING
-    /// <summary>
-    /// Returns a normalized direction from startPoint towards the target.
-    /// spreadDegree is the half-angle of a cone around the perfect aim direction, 0 means a perfect shot.
-    /// </summary>
-    protected Vector3 AimToTarget(Transform startPoint, float spreadDegree = 0f)
-    {
-        Vector3 toTarget = TargetAimPoint - startPoint.position;
-        if (toTarget.sqrMagnitude < 0.0001f) return startPoint.forward; // Target is on top of enemy, any direction will do
-        Vector3 aimDirection = toTarget.normalized;
-
-        if (spreadDegree <= 0f) return aimDirection;
-
-        // Random direction inside a cone around the local +Z axis
-        float theta = UnityEngine.Random.Range(0f, Mathf.PI * 2f); // random angle around the axis
-        float z = Mathf.Cos(spreadDegree * Mathf.Deg2Rad * UnityEngine.Random.value);
-        float r = Mathf.Sqrt(1f - z * z);
-        Vector3 localDir = new(r * Mathf.Cos(theta), r * Mathf.Sin(theta), z);
-
-        // Rotate the cone so its axis points at the target instead of along startPoint's forward
-        return (Quaternion.LookRotation(aimDirection) * localDir).normalized;
-    }
-    /// <summary>
-    /// Use this to ignore self on hitscan shots
-    /// </summary>
-    protected bool RaycastIgnoringSelf(Ray ray, float distance, out RaycastHit closest)
-    {
-        // RaycastNonAlloc returns hits in no particular order, so we pick the closest one ourselves
-        int count = Physics.RaycastNonAlloc(ray, hitBuffer, distance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
-        closest = default;
-        bool found = false;
-
-        for (int i = 0; i < count; i++)
-        {
-            RaycastHit candidate = hitBuffer[i];
-            if (candidate.collider.transform.IsChildOf(transform)) continue; // Our own collider
-            if (found && candidate.distance >= closest.distance) continue;
-
-            closest = candidate;
-            found = true;
-        }
-        return found;
     }
     #endregion
 }

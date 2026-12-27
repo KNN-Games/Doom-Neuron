@@ -30,11 +30,21 @@ public class PlayerHealth : Singleton<PlayerHealth>, IDamageable
         UpdateHealthBar();
     }
     #region BLOOD
-    public void TakeDamage(int damage)
+    public void TakeDamage(int damage, int hardDamage = 0)
     {
-        if (isInvulnerable || IsDead || damage <= 0) return;
+        if (isInvulnerable || IsDead) return;
+
+        // Ignore negative values, healing has its own functions
+        damage = Mathf.Max(0, damage);
+        hardDamage = Mathf.Max(0, hardDamage);
+        if (damage == 0 && hardDamage == 0) return;
+
+        // Damage reduction affects only blood damage, not black bile
         CurrentBlood -= Mathf.RoundToInt(damage * (1 - damageReduction));
-        CurrentBlood = Mathf.Max(0, CurrentBlood); // Never go negative
+        CurrentBlackBile = Math.Min(CurrentBlackBile + hardDamage, maxBlood);
+        // Black bile limits how much blood the player can have
+        CurrentBlood = Math.Clamp(CurrentBlood, 0, maxBlood - CurrentBlackBile);
+
         UpdateHealthBar();
         if (CurrentBlood <= 0) Die();
     }
@@ -46,17 +56,6 @@ public class PlayerHealth : Singleton<PlayerHealth>, IDamageable
         UpdateHealthBar();
     }
     #endregion
-
-    #region BLACK BILE
-    // Hard damage/black damage/black bile. We really should decide on the name!
-    public void TakeHardDamage(int damage)
-    {
-        if (isInvulnerable || IsDead || damage <= 0) return;
-        CurrentBlackBile = Math.Clamp(CurrentBlackBile + damage, 0, maxBlood); // Keep bile in valid range
-        CurrentBlood = Math.Clamp(CurrentBlood, 0, maxBlood - CurrentBlackBile);
-        UpdateHealthBar();
-        if (CurrentBlood <= 0) Die();
-    }
     public void LoseHardDamage(int amount)
     {
         if (amount <= 0) return;
@@ -64,8 +63,7 @@ public class PlayerHealth : Singleton<PlayerHealth>, IDamageable
         CurrentBlackBile = Math.Clamp(CurrentBlackBile, 0, maxBlood);
         UpdateHealthBar();
     }
-    #endregion
-    
+
     // Health bar
     private void UpdateHealthBar()
     {

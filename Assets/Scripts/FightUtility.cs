@@ -2,61 +2,61 @@ using UnityEngine;
 
 public static class FightUtility
 {
-    private static readonly RaycastHit[] hitBuffer = new RaycastHit[16];
+    private const float MaxHitscanRange = 500f;
+    private static readonly RaycastHit[] hitBuffer = new RaycastHit[64];
+
     public static void ApplyDamage(Collider hitCollider, int damage, int hardDamage = 0)
     {
         // GetComponentInParent also finds the component when the collider is on a child
         IDamageable target = hitCollider.GetComponentInParent<IDamageable>();
-        if (target == null) return; // Nothing found
-
-        target.TakeDamage(damage);
-        if (target is PlayerHealth playerHealth)
-        {
-            playerHealth.TakeHardDamage(hardDamage);
-        }
+        target?.TakeDamage(damage, hardDamage);
     }
-    public static void Hitscan(Transform firePoint, Vector3 target, int damage, int hardDamage = 0, float spreadDegree = 0f)
-    {
-        Transform parentObject = firePoint.gameObject.GetComponentInParent<Transform>();
-        Ray ray = new(firePoint.position, AimToTarget(firePoint.position, target, spreadDegree));
 
-        // QueryTriggerInteraction.Ignore: otherwise trigger volumes would stop the bullet
-        if (RaycastIgnoringSelf(ray, parentObject, out RaycastHit hit))
+    public static void Hitscan(Transform shooter, Vector3 origin, Vector3 direction, 
+        int damage, int hardDamage = 0, float spreadDegree = 0f)
+    {
+        Ray ray = new(origin, ApplySpread(direction, spreadDegree));
+        float distance = MaxHitscanRange;
+
+        if (RaycastIgnoringSelf(ray, shooter, out RaycastHit hit))
         {
+            distance = hit.distance;
             ApplyDamage(hit.collider, damage, hardDamage);
         }
 
-        Debug.DrawRay(ray.origin, ray.direction * 500, Color.gray, 0.2f);
+        Debug.DrawRay(ray.origin, ray.direction * distance, Color.gray, 0.2f);
     }
 
-    private static Vector3 AimToTarget(Vector3 start, Vector3 target, float spreadDegree = 0f)
+    // Returns a random direction inside a cone; spreadDegree is the half-angle
+    private static Vector3 ApplySpread(Vector3 direction, float spreadDegree)
     {
-        Vector3 toTarget = target - start;
-        if (toTarget.sqrMagnitude < 0.0001f) return Vector3.forward; // start and target is extremely close, direction is irrelevant
-        Vector3 aimDirection = toTarget.normalized;
+        if (direction.sqrMagnitude < 0.0001f) return Vector3.forward; // Direction is irrelevant
+        direction.Normalize();
+        if (spreadDegree <= 0f) return direction;
 
-        if (spreadDegree <= 0f) return aimDirection;
-
-        // Random direction inside a cone around the local +Z axis
-        float theta = Random.Range(0f, Mathf.PI * 2f); // random angle around the axis
+        // Build the cone around the +Z axis. Shots are denser near the center
+        float theta = Random.Range(0f, Mathf.PI * 2f);
         float z = Mathf.Cos(spreadDegree * Mathf.Deg2Rad * Random.value);
         float r = Mathf.Sqrt(1f - z * z);
-        Vector3 localDir = new(r * Mathf.Cos(theta), r * Mathf.Sin(theta), z);
+        Vector3 localDirection = new(r * Mathf.Cos(theta), r * Mathf.Sin(theta), z);
 
-        // Rotate the cone so its axis points at the target instead of along startPoint's forward
-        return (Quaternion.LookRotation(aimDirection) * localDir).normalized;
+        // Rotate the cone so its axis matches the aim direction
+        return Quaternion.LookRotation(direction) * localDirection;
     }
-    private static bool RaycastIgnoringSelf(Ray ray, Transform transform, out RaycastHit closest)
+
+    private static bool RaycastIgnoringSelf(Ray ray, Transform shooter, out RaycastHit closest)
     {
-        // RaycastNonAlloc returns hits in no particular order, so we pick the closest one ourselves
-        int count = Physics.RaycastNonAlloc(ray, hitBuffer, 500, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+        // RaycastNonAlloc returns hits in no particular order, so we pick the closest one ourselves.
+        // Triggers are ignored, otherwise trigger volumes would stop the bullet
+        int count = Physics.RaycastNonAlloc(ray, hitBuffer, MaxHitscanRange,
+            Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
         closest = default;
         bool found = false;
 
         for (int i = 0; i < count; i++)
         {
             RaycastHit candidate = hitBuffer[i];
-            if (candidate.collider.transform.IsChildOf(transform)) continue; // Our own collider
+            if (candidate.collider.transform.IsChildOf(shooter)) continue; // Our own collider
             if (found && candidate.distance >= closest.distance) continue;
 
             closest = candidate;

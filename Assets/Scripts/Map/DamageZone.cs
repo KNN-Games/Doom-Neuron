@@ -24,11 +24,7 @@ public class DamageZone : MonoBehaviour
 
         if (Time.time < nextDamageTime[other]) return; // If not yet time to damage
 
-        target.TakeDamage(damage);
-        if (target is PlayerHealth playerHealth)
-        {
-            playerHealth.TakeHardDamage(hardDamage);
-        }
+        FightUtility.ApplyDamage(other, damage, hardDamage);
 
         nextDamageTime[other] = Time.time + interval;
     }
