@@ -20,7 +20,7 @@ public class InputManager : Singleton<InputManager>
     private bool IsPlayerPresent => playerController != null;
     private PlayerInput playerInput;
     private PlayerController playerController;
-    private PlayerUI playerUI;
+    private UIScreen deviceLostPrompt; // null = not open
 
     protected override void Awake()
     {
@@ -51,7 +51,6 @@ public class InputManager : Singleton<InputManager>
     public void SetPlayer(GameObject player)
     {
         playerController = player.GetComponent<PlayerController>();
-        playerUI = player.GetComponent<PlayerUI>();
     }
 
     private void OnStateChanged(GameState state)
@@ -89,9 +88,9 @@ public class InputManager : Singleton<InputManager>
     #region DEVICE MANAGEMENT
     public void OnDeviceLost()
     {
-        if (IsPlayerPresent)
+        if (IsPlayerPresent && deviceLostPrompt == null)
         {
-            PlayerUI.Instance.OpenDeviceLostPrompt();
+            deviceLostPrompt = UIManager.Instance.Open(ScreenId.DeviceLost);
         }
         Debug.Log("Device lost");
     }
@@ -183,8 +182,8 @@ public class InputManager : Singleton<InputManager>
     #region GLOBAL MAP
     public void OnTogglePauseMenu(InputAction.CallbackContext context)
     {
-        if (!context.started || !IsPlayerPresent || CheatsManager.Instance.IsConsoleActive) return;
-        playerUI.TogglePauseMenu();
+        if (!context.started || CheatsManager.Instance.IsConsoleActive || RebindButton.IsRebinding) return;
+        UIManager.Instance.Back(); // The screen on top decides what to do (PlayerHUD opens the pause menu)
     }
     public void OnToggleConsole(InputAction.CallbackContext context)
     {

@@ -84,6 +84,7 @@ public class PlayerHealth : Singleton<PlayerHealth>
         GameManager.Instance.PlayerRevived(); // Resurrection if player is not dead just makes you max out health
         CurrentBlackBile = 0;
         CurrentBlood = maxBlood;
+        UpdateHealthBar();
     }
     // Damage reduction
     public void ChangeDamageReduction(float value)

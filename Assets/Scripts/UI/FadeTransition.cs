@@ -10,6 +10,11 @@ public class FadeTransition : UIScreenTransition
     [Tooltip("Seconds. Fade in and fade out take the same time.")]
     [SerializeField] private float duration = 0.2f;
 
+    /// <summary>
+    /// Can be changed from code, also during a fade: the rest of it then plays at the new speed (e.g. skipping the splash).
+    /// </summary>
+    public float Duration { get => duration; set => duration = value; }
+
     private CanvasGroup canvasGroup;
 
     private void Awake()
@@ -40,11 +45,11 @@ public class FadeTransition : UIScreenTransition
 
         // Starts from the current alpha, so a fade interrupted in the middle continues from there
         float startAlpha = canvasGroup.alpha;
-        float time = 0f;
-        while (time < duration)
+        float progress = 0f; // 0 = start, 1 = end
+        while (duration > 0f && progress < 1f)
         {
-            time += Time.unscaledDeltaTime;
-            canvasGroup.alpha = Mathf.Lerp(startAlpha, targetAlpha, time / duration);
+            progress += Time.unscaledDeltaTime / duration;
+            canvasGroup.alpha = Mathf.Lerp(startAlpha, targetAlpha, progress);
             yield return null;
         }
         canvasGroup.alpha = targetAlpha;
