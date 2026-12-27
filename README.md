@@ -42,17 +42,17 @@ git config merge.unityyamlmerge.recursive binary
 > Sceny i prefaby to pliki tekstowe opisujące obiekty. Zwykły merge gita łączy je linia po linii i potrafi zepsuć scenę: zostają zerwane referencje albo obiekty bez rodzica. UnityYAMLMerge łączy je obiekt po obiekcie. Bez tej konfiguracji wszystko działa, tylko bez tej ochrony.
 
 
-### 4. Zainstaluj FMOD
-
-1. Wejdź na [stronę FMOD](https://www.fmod.com/download), załóż konto i pobierz najnowszą wersję **FMOD for Unity**.
-2. Otwórz projekt Unity i przejdź do **Window > Package Management > Package Manager**.
-3. Kliknij `+` w lewym górnym rogu, wybierz **Install package from disk...** i wskaż plik `package.json` z pobranej paczki FMOD for Unity.
-4. Poczekaj na zakończenie instalacji. Powinien automatycznie pojawić się **FMOD Setup Wizard**. Przejdź przez konfigurację.
-5. Po instalacji przejdź do **Tools > FMOD** i wybierz opcję naprawy konfiguracji FMOD, jeśli jest dostępna. Zatwierdź zmiany i poczekaj na zakończenie procesu.
-
 ### 5. Otwórz projekt
 
 W Unity Hub wybierz Add i wskaż folder repo. Pierwsze otwarcie trwa długo, bo Unity buduje cache w folderze `Library/`.
+
+### 6. Zainstaluj FMOD
+
+1. Wejdź na [stronę FMOD](https://www.fmod.com/download), załóż konto i pobierz najnowszą wersję **FMOD for Unity**.
+2. Otwórz projekt Unity (ignorując błąd kompilacji) i przejdź do **Window > Package Management > Package Manager**.
+3. Kliknij `+` w lewym górnym rogu, wybierz **Install package from disk...** i wskaż plik `package.json` z pobranej paczki FMOD for Unity.
+4. Poczekaj na zakończenie instalacji.
+5. Po instalacji przejdź do **Tools > FMOD** i wybierz opcję naprawy konfiguracji FMOD, jeśli jest dostępna. Zatwierdź zmiany i poczekaj na zakończenie procesu.
 
 ## Jak git traktuje pliki ([`.gitattributes`](.gitattributes))
 
