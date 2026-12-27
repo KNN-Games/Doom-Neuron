@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class DeleteBullet : MonoBehaviour
 {
@@ -8,8 +9,7 @@ public class DeleteBullet : MonoBehaviour
     //old to be fixed
     void Start()
     {
-        
-        screenPosition = Input.mousePosition;
+        screenPosition = Mouse.current.position.ReadValue();
         Ray ray = Camera.main.ScreenPointToRay(screenPosition);
 
         if(Physics.Raycast(ray, out RaycastHit hitdata, 100, layersToHit))

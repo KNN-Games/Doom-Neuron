@@ -2126,17 +2126,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: '::'
   shot: {fileID: 0}
   altshot: {fileID: 0}
-  BulletType: 1
-  proj: {fileID: 919086618046943515, guid: b3565a0d4ff8f3747bf7a4cf4f8bb29d, type: 3}
-  useProjectileGravity: 1
+  damage: 20
   rangeProjectileSpeed: 100
+  bulletLiveTime: 4
+  useProjectileGravity: 1
+  healthcost: 10
   hitscanRage: 100
   hitscanlayers:
     serializedVersion: 2
     m_Bits: 1
-  bulletLiveTime: 4
-  damage: 20
+  picked_weapon: 1
+  proj: {fileID: 919086618046943515, guid: b3565a0d4ff8f3747bf7a4cf4f8bb29d, type: 3}
   canvas: {fileID: 8117775534993828410}
+  slot1: {fileID: 11400000, guid: 1a3ce0daa310d994c89624a6babb7b52, type: 2}
+  slot2: {fileID: 11400000, guid: 17e3f6bcb3c428e4592e14c542c40607, type: 2}
+  slot3: {fileID: 11400000, guid: 987454ddf5e3ce148bfb977803525a9f, type: 2}
 --- !u!1 &3254020451450307866
 GameObject:
   m_ObjectHideFlags: 0
