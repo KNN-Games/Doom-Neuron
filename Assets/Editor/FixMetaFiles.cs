@@ -2,7 +2,6 @@
 using System;
 using System.Collections.Generic;
 using UnityEditor;
-using UnityEngine;
 
 public class FixMetaFiles
 {
@@ -11,7 +10,7 @@ public class FixMetaFiles
     {
         string[] paths = AssetDatabase.GetAllAssetPaths();
 
-        List<string> fmodPlugins = new List<string>();
+        List<string> fmodPlugins = new();
 
         foreach (string path in paths)
         {

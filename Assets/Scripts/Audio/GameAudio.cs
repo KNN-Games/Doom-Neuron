@@ -82,7 +82,7 @@ public static class GameAudio
 
         if (!musicInstance.isValid())
         {
-            UnityEngine.Debug.LogError("FMOD: Failed to create music instance.");
+            Debug.LogError("FMOD: Failed to create music instance.");
             return;
         }
 
@@ -90,7 +90,7 @@ public static class GameAudio
 
         if (result != RESULT.OK)
         {
-            UnityEngine.Debug.LogError("FMOD: Failed to start music: " + result);
+            Debug.LogError("FMOD: Failed to start music: " + result);
             musicInstance.release();
             hasMusic = false;
             return;
@@ -129,7 +129,7 @@ public static class GameAudio
 
         if (result != RESULT.OK)
         {
-            UnityEngine.Debug.LogWarning("FMOD: Could not find VCA: " + path);
+            Debug.LogWarning("FMOD: Could not find VCA: " + path);
             return;
         }
 
@@ -137,7 +137,7 @@ public static class GameAudio
 
         if (result != RESULT.OK)
         {
-            UnityEngine.Debug.LogWarning("FMOD: Could not set VCA volume: " + path);
+            Debug.LogWarning("FMOD: Could not set VCA volume: " + path);
         }
     }
 

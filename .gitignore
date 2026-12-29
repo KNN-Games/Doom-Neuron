@@ -118,3 +118,7 @@ Assets/Plugins/FMOD/Resources/*
 !Assets/Plugins/FMOD/Resources/FMODStudioSettings.asset
 !Assets/Plugins/FMOD/Resources/FMODStudioSettings.asset.meta
 Packages/com.fmod.fmod-for-unity/
+
+# FMOD cache, regenerated locally
+FMODStudioCache.asset
+FMODStudioCache.asset.meta
