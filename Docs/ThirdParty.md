@@ -19,3 +19,6 @@
 |---|---|---|---|
 | TextMesh Pro (Essential Resources) | Unity | paczka `com.unity.ugui` | Unity Companion License |
 | Liberation Sans | Red Hat | dołączony do TMP | SIL OFL 1.1 |
+| FMOD | Firelight Technologies Pty Ltd. | Firelight Technologies Pty Ltd. | [fmod.com/download](https://www.fmod.com/download) | [FMOD EULA](https://www.fmod.com/legal) |
+
+**FMOD jest wyjątkiem:** nie commitujemy go i nie trzymamy w `Assets/ThirdParty/`. Każdy instaluje go u siebie według instrukcji w README.
