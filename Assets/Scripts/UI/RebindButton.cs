@@ -22,6 +22,7 @@ public class RebindButton : MonoBehaviour
         "*/{Submit}", // Enter, A / Cross
         "<Keyboard>/w", "<Keyboard>/a", "<Keyboard>/s", "<Keyboard>/d",
         "<Keyboard>/upArrow", "<Keyboard>/downArrow", "<Keyboard>/leftArrow", "<Keyboard>/rightArrow",
+        "<Mouse>/leftButton", "<Mouse>/press",
         "<Gamepad>/dpad", "<Gamepad>/leftStick", "<Gamepad>/rightStick",
         "<Keyboard>/anyKey", // Pressed together with every key, without this it would be assigned instead of e.g. Enter
     };
