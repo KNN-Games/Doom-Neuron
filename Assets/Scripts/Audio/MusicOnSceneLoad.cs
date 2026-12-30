@@ -1,7 +1,7 @@
 using UnityEngine;
 using FMODUnity;
 
-public class TestArenaAudio : MonoBehaviour
+public class MusicOnSceneLoad : MonoBehaviour
 {
     [SerializeField] private EventReference musicEvent;
 

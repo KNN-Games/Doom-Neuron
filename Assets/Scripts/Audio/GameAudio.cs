@@ -1,4 +1,6 @@
-
+// If this scripts generated the following error:
+// The type or namespace name 'FMODUnity' could not be found (are you missing a using directive or an assembly reference?)
+// That means that you don't have FMOD installed properly on your machine. Look at section 5 of README.md
 using FMODUnity;
 using UnityEngine;
 using RESULT = FMOD.RESULT;
@@ -6,6 +8,9 @@ using EventInstance = FMOD.Studio.EventInstance;
 using VCA = FMOD.Studio.VCA;
 using STOP_MODE = FMOD.Studio.STOP_MODE;
 
+/// <summary>
+/// Handles all sounds in the game.
+/// </summary>
 public static class GameAudio
 {
     // Currently playing music
@@ -154,5 +159,4 @@ public static class GameAudio
 
         StopMusic();
     }
-
 }

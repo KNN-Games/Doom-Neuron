@@ -43,6 +43,8 @@ git config merge.unityyamlmerge.recursive binary
 
 ### 5. Zainstaluj FMOD
 
+**Jeśli masz włączony projekt w Unity to najpierw go wyłącz!**
+
 1. Wejdź na [stronę FMOD](https://www.fmod.com/download#fmodforunity), załóż konto i pobierz **FMOD for Unity** w wersji `2.04.00`.
 2. Włącz PowerShell i przejdź w nim do folderu repozytorium używając `cd "<ścieżka>"`. 
 3. Wpisz po kolei komendy:
