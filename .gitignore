@@ -104,3 +104,21 @@ InitTestScene*.unity*
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# FMOD Studio temporary files
+FMOD/**/.cache/
+FMOD/**/.user/
+FMOD/**/.unsaved/
+
+# Never commit the FMOD Unity integration, only share the project settings
+Assets/Plugins/FMOD/*
+!Assets/Plugins/FMOD/Resources.meta
+!Assets/Plugins/FMOD/Resources/
+Assets/Plugins/FMOD/Resources/*
+!Assets/Plugins/FMOD/Resources/FMODStudioSettings.asset
+!Assets/Plugins/FMOD/Resources/FMODStudioSettings.asset.meta
+Packages/com.fmod.fmod-for-unity/
+
+# FMOD cache, regenerated locally
+FMODStudioCache.asset
+FMODStudioCache.asset.meta

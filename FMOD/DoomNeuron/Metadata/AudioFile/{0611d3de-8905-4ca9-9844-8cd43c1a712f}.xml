@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<objects serializationModel="Studio.02.04.00">
+	<object class="AudioFile" id="{0611d3de-8905-4ca9-9844-8cd43c1a712f}">
+		<property name="assetPath">
+			<value>Music/Music_LightDungeons.mp3</value>
+		</property>
+		<property name="isStreaming">
+			<value>true</value>
+		</property>
+		<property name="frequencyInKHz">
+			<value>44.100000000000001</value>
+		</property>
+		<property name="channelCount">
+			<value>2</value>
+		</property>
+		<property name="length">
+			<value>48.06530612244898</value>
+		</property>
+		<relationship name="masterAssetFolder">
+			<destination>{d63b305b-5b2c-494c-9ba0-8a1ac4cad3ab}</destination>
+		</relationship>
+	</object>
+</objects>
