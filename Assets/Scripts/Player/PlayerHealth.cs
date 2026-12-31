@@ -53,14 +53,15 @@ public class PlayerHealth : Singleton<PlayerHealth>
     // Runs whenever an accessory (or anything else) changes max blood
     private void OnMaxBloodChanged()
     {
-        if (MaxBlood <= 0) Die();
-        if (!IsDead)
+        if (MaxBlood <= 0)
         {
-            // When max blood goes DOWN, current blood and bile must fit into the new max.
-            // When it goes UP, current blood stays as it is: the new space is empty until the player heals.
-            CurrentBlackBile = Mathf.Clamp(CurrentBlackBile, 0, MaxBlood - 1); // Leave room for 1 blood
-            CurrentBlood = Mathf.Clamp(CurrentBlood, 1, MaxBlood - CurrentBlackBile);
+            // TODO: when adding UI make sure that players cannot equip accessories that would kill them.
+            // If we add any other source that might modify max health we must make sure that it cannot be applied if doing so would kill the player
+            Debug.LogError("This blood value is unacceptable: " + MaxBlood);
+            return;
         }
+        // TODO: the illusion that max hp did not change by adjusting it
+
         UpdateHealthBar();
     }
     #endregion
@@ -100,11 +101,6 @@ public class PlayerHealth : Singleton<PlayerHealth>
     }
     public void Resurrect() // Resurrect and/ top of player health
     {
-        if(MaxBlood <= 0)
-        {
-            Debug.LogWarning("MaxBlood below 0, impossible to revive");
-            return;
-        }
         GameManager.Instance.PlayerRevived();
         CurrentBlackBile = 0;
         CurrentBlood = MaxBlood;
