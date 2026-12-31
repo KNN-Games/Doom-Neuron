@@ -2,7 +2,7 @@ Uwagi co do diagramu:
 - jest zrobiony na podstawie wersji kodu z 21.12.2026 (do mergu refactor UI manager)
 - pominąłem funkcje i fields, które nie mają związku z resztą diagramu (np. funkcje wpisywania komend do in-game konsoli w CheatsManager.cs)
 - DeviceType jest wewnątrz klasy InputManager, ale na mermaid to wygląda tak samo jakby był oddzielną klasą
-- UI działa na podstawie bardzo wielu małych klas (slidery opcji, wyspecjalizowane przyciski, ekrany do wyboru itp.) i dodanie ich wszystkich zrobiłoby, że diagram byłby gigantyczny i nieczytelny. Zrobiłem więc `AllUICLasses`, który reprezentuje wszystkie klasy UI.
+- UI działa na podstawie bardzo wielu małych klas (slidery opcji, wyspecjalizowane przyciski, ekrany do wyboru itp.) i dodanie ich wszystkich zrobiłoby, że diagram byłby gigantyczny i nieczytelny. Ogólnie działają w ten sposób, że większe panele (np. ekran wyboru save slota) dziedziczą od UIScreen, a mniejsze korzystają z pasującącą do nich klasą - slider opcji korzysta z SettingsService itp.
 ```mermaid
 classDiagram
     direction TB
@@ -115,13 +115,9 @@ classDiagram
     InputManager ..> PlayerController
     Singleton~T~ <|-- PlayerController
     class PlayerHealth {
-    -/IsDead : bool
+    +/IsDead : bool
     }
     Singleton~T~ <|-- PlayerHealth
-
-    class AllUICLasses {
-    +ManySmallFunctions()
-    }
 
     class ScriptableObject {<<UNITY COMPONENT>>}
     
@@ -137,7 +133,6 @@ classDiagram
     UIScreen ..> UIManager
     UIManager ..> UIScreen
     MonoBehaviour <|-- UIScreen
-    UIScreen <|-- AllUICLasses
     UIManager "1" o-- "0..*" UIScreen : openScreens
 
     class GameSettings {
