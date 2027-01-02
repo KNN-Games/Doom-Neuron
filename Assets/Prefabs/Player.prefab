@@ -890,8 +890,12 @@ MonoBehaviour:
   playerTransform: {fileID: 0}
   <MoveSpeedStat>k__BackingField:
     baseValue: 8
+    minValue: 0
+    maxValue: Infinity
   <JumpHeightStat>k__BackingField:
     baseValue: 1.5
+    minValue: 0
+    maxValue: Infinity
   gravity: -9.81
   camera: {fileID: 5377277913762934018}
   interactionText: {fileID: 3040118820166553100}
@@ -914,6 +918,12 @@ MonoBehaviour:
   blackBileBar: {fileID: 5233096981506933058}
   <MaxBloodStat>k__BackingField:
     baseValue: 100
+    minValue: 1
+    maxValue: Infinity
+  <DamageReductionStat>k__BackingField:
+    baseValue: 0
+    minValue: -Infinity
+    maxValue: 1
 --- !u!114 &803348909978326434
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1776,7 +1786,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 174204373808769111, guid: 324e84a7892daef46b33126253770e16, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 199.96
+      value: 108.41
       objectReference: {fileID: 0}
     - target: {fileID: 174204373808769111, guid: 324e84a7892daef46b33126253770e16, type: 3}
       propertyPath: m_SizeDelta.y
@@ -1914,7 +1924,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 174204373808769111, guid: 324e84a7892daef46b33126253770e16, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 266.66
+      value: 108.41
       objectReference: {fileID: 0}
     - target: {fileID: 174204373808769111, guid: 324e84a7892daef46b33126253770e16, type: 3}
       propertyPath: m_SizeDelta.y
@@ -1922,7 +1932,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 174204373808769111, guid: 324e84a7892daef46b33126253770e16, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 133.33
+      value: 132
       objectReference: {fileID: 0}
     - target: {fileID: 174204373808769111, guid: 324e84a7892daef46b33126253770e16, type: 3}
       propertyPath: m_AnchoredPosition.y
@@ -1954,7 +1964,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1750625589113495055, guid: 324e84a7892daef46b33126253770e16, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 266.66
+      value: 264
       objectReference: {fileID: 0}
     - target: {fileID: 1750625589113495055, guid: 324e84a7892daef46b33126253770e16, type: 3}
       propertyPath: m_SizeDelta.y

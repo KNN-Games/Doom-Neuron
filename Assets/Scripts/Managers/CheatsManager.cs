@@ -192,13 +192,13 @@ public class CheatsManager : Singleton<CheatsManager>
         }
         if (args.Length == 0)
         {
-            Write("Usage: accessory <name>");
+            Write("Usage: accessory <prefab name>");
             return;
         }
         Accessory a = AccessoryManager.Instance.FindByName(args[0]);
         if (a == null)
         {
-            Write($"Unknown accessory: {args[0]}");
+            Write($"Unknown accessory: {args[0]}; Ensure that you used prefab name");
             return;
         }
         Write(AccessoryManager.Instance.PutAccessoryInInventory(a)

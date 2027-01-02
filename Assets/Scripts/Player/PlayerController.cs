@@ -13,8 +13,8 @@ public class PlayerController : Singleton<PlayerController>
 {
     [HideInInspector] public Transform playerTransform;
     [Header("Base stats")]
-    [field: SerializeField] public PlayerStat MoveSpeedStat { get; private set; } = new(8f);
-    [field: SerializeField] public PlayerStat JumpHeightStat { get; private set; } = new(1.5f);
+    [field: SerializeField] public PlayerStat MoveSpeedStat { get; private set; } = new();
+    [field: SerializeField] public PlayerStat JumpHeightStat { get; private set; } = new();
     private float MoveSpeed => MoveSpeedStat.Value;
     private float JumpHeight => JumpHeightStat.Value;
     public float gravity = -9.81f; // Earth gravity

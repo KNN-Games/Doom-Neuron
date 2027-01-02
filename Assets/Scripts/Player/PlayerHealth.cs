@@ -14,19 +14,21 @@ public class PlayerHealth : Singleton<PlayerHealth>
     [Header("References")]
     [SerializeField] private Image bloodBar;
     [SerializeField] private Image blackBileBar;
-    [Header("Base stats")]
-    [field: SerializeField] public PlayerStat MaxBloodStat { get; private set; } = new(100f);
-    public PlayerStat DamageReductionStat { get; } = new(); // 0 means 0%, 1 means 100% (invincibility), below 0 = extra damage.
+    [field: Header("Base stats")]
+    [field: SerializeField] public PlayerStat MaxBloodStat { get; private set; } = new();
+    [field: SerializeField] public PlayerStat DamageReductionStat { get; private set; } = new();
     private int MaxBlood => MaxBloodStat.IntValue;
-    private float DamageReduction => Mathf.Min(DamageReductionStat.Value, 1f);
+    private float DamageReduction => DamageReductionStat.Value; // 0 means 0%, 1 means 100% (invincibility), below 0 = extra damage.
     public int CurrentBlood { get; private set; } // this is player health/mana (that's the same thing in this game really)
     public int CurrentBlackBile { get; private set; } // alternative names: black damage, hard damage
     public bool IsDead => GameManager.Instance.State == GameState.Dead;
+    private int previousMaxBlood;
 
     protected override void Awake()
     {
         base.Awake();
         MaxBloodStat.Changed += OnMaxBloodChanged;
+        previousMaxBlood = MaxBlood;
     }
     private void Start()
     {
@@ -53,15 +55,17 @@ public class PlayerHealth : Singleton<PlayerHealth>
     // Runs whenever an accessory (or anything else) changes max blood
     private void OnMaxBloodChanged()
     {
-        if (MaxBlood <= 0)
-        {
-            // TODO: when adding UI make sure that players cannot equip accessories that would kill them.
-            // If we add any other source that might modify max health we must make sure that it cannot be applied if doing so would kill the player
-            Debug.LogError("This blood value is unacceptable: " + MaxBlood);
-            return;
-        }
-        // TODO: the illusion that max hp did not change by adjusting it
+        if (MaxBlood == previousMaxBlood) return;
 
+        float ratio = (float)MaxBlood / previousMaxBlood; // Keep the same percentage
+        previousMaxBlood = MaxBlood;
+
+        // The rounding might slighly change the ratio, whatever.
+        // Rounding must not kill a living player
+        if (CurrentBlood > 0) CurrentBlood = Mathf.Max(1, Mathf.RoundToInt(CurrentBlood * ratio));
+
+        // Rounding must not push blood + bile above the max
+        CurrentBlackBile = Mathf.Min(Mathf.RoundToInt(CurrentBlackBile * ratio), MaxBlood - CurrentBlood);
         UpdateHealthBar();
     }
     #endregion
