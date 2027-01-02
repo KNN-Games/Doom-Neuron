@@ -127,6 +127,7 @@ public class SaveManager : Singleton<SaveManager>
     private void ApplyLoadedGame(SaveData data)
     {
         PlayerController.Instance.Teleport(data.playerPosition, data.playerRotation);
+        AccessoryManager.Instance.LoadFromSave(data.inventoryAccessories, data.equippedAccessories);
         // Set the variables for game manager
         GameManager.Instance.playTime = data.playTime;
         saveSlot = data.saveSlot;
